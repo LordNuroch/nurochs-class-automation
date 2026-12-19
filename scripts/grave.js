@@ -2,10 +2,10 @@
  * Necromancer: grave spells, feats and reactions that use thralls.
  *
  * - Spells that target "1 of your thralls": the caster picks the thrall before the spell is cast (no Focus Point is
- *   spent if they cancel), the spell's area comes from the thrall's space (Spell Automation reads it), then the thrall
+ *   spent if they cancel), the spell's area comes from the thrall's space (General Automations reads it), then the thrall
  *   is destroyed. Reach of the Dead and Beckoning Dirge cast the next spell from a thrall the same way.
  * - "Whenever you destroy a thrall": Become as Spirit, Reinforced Skeleton, Sanguine Mastery, Thick Skin.
- * - Thralls from feats and reactions: Inevitable Return (Endless Return), Instinctual Creation, Instant Army,
+ * - Thralls from feats: Instinctual Creation, Instant Army,
  *   Bind Heroic Spirit, Amalgamate.
  * - Focus: Consume Thrall, Refocus (destroy a thrall for 2 Focus Points, Grave Focus), Reclaim Power (Power Hungry).
  * - Others: Sanguine Transference, Thrall Charge, Bony Barrage's bone armor, Body Shield, Wings of Bone and Sinew,
@@ -18,7 +18,7 @@ import {
     confirmDialog, choose, setConditionAtLeast,
 } from "./core.js";
 import {
-    slugOf, hasFeat, thrallsOf, thrallCandidates, thrallInfoOf, destroyThrall, destroyHandlers, deathHandlers, createThrallsAt,
+    slugOf, hasFeat, thrallsOf, thrallCandidates, thrallInfoOf, destroyThrall, destroyHandlers, deathHandlers, createThrallsAt, featUseHandlers,
     placeThralls, thrallArt, grimFascinationOf, casterSpellStats, spellOf, isSpellCastMessage,
 } from "./necromancer.js";
 
@@ -387,74 +387,6 @@ async function rollSave(tok, statistic, dc, extraRollOptions = []) {
 onAsk("necPickCreature", async (data) => choose({ title: data.title, options: data.options }));
 
 /* -------------------------------------------- */
-/*  Inevitable Return (and Endless Return)      */
-/* -------------------------------------------- */
-
-const SIZES_OK = ["sm", "med"];
-
-deathHandlers.push(async ({ actor, token }) => {
-    if (!on() || !isActiveGM() || actor?.type !== "npc") return;
-    const size = actor.system?.traits?.size?.value ?? actor.size;
-    if (!SIZES_OK.includes(size)) return;
-    for (const caster of necromancersOn(token.parent)) {
-        if (!(caster.itemTypes?.action ?? []).some((a) => slugOf(a) === "inevitable-return")) continue;
-        if (!isEnemyOf(caster, actor)) continue;
-        const casterToken = tokenOfActor(caster);
-        if (!casterToken || feetApart(casterToken, token) > 30) continue;
-        if (!inevitableReturnLeft(caster)) continue;
-        const yes = await askOwner(caster, { kind: "inevitableReturn", caster: caster.uuid, target: token.name }, 30_000);
-        if (!yes) continue;
-        await useInevitableReturn(caster);
-        await asCasterCreate(caster, [{ x: token.x, y: token.y }], { size, sourceName: t("Grave.InevitableReturn") });
-        break;
-    }
-});
-
-/** Characters on the scene whose players have thrall automation (anyone with Command a Thrall) */
-function necromancersOn(scene) {
-    const seen = new Set();
-    const out = [];
-    for (const tok of scene?.tokens ?? []) {
-        const actor = tok.actor;
-        if (!actor || seen.has(actor.id) || actor.type !== "character") continue;
-        seen.add(actor.id);
-        if ((actor.itemTypes?.action ?? []).some((a) => ["command-a-thrall", "inevitable-return"].includes(slugOf(a)))) out.push(actor);
-    }
-    return out;
-}
-
-function inevitableReturnLeft(caster) {
-    const state = caster.getFlag?.(MOD, "inevitableReturn") ?? {};
-    const round = roundKey();
-    if (!round) return true;
-    const used = state.round === round ? state.used ?? 0 : 0;
-    const allowed = hasFeat(caster, "endless-return") ? 2 : 1;
-    if (used >= allowed) return false;
-    // Without Endless Return's extra reaction, it needs the general reaction
-    const prompter = game.modules.get("pf2e-shield-block-prompt");
-    const extraLeft = hasFeat(caster, "endless-return") && used === 0;
-    if (!extraLeft && prompter?.active && prompter.api?.isReactionAvailable && !prompter.api.isReactionAvailable(caster, "general")) return false;
-    return true;
-}
-
-async function useInevitableReturn(caster) {
-    const round = roundKey();
-    const state = caster.getFlag?.(MOD, "inevitableReturn") ?? {};
-    const used = state.round === round ? state.used ?? 0 : 0;
-    await caster.setFlag?.(MOD, "inevitableReturn", { round, used: used + 1 });
-    const extra = hasFeat(caster, "endless-return") && used === 0;
-    const prompter = game.modules.get("pf2e-shield-block-prompt");
-    if (!extra && prompter?.active) await prompter.api?.markReactionUsed?.(caster, "general", t("Grave.InevitableReturn"))?.catch?.(() => {});
-}
-
-onAsk("inevitableReturn", async (data) => confirmDialog({ title: t("Grave.InevitableReturn"), content: t("Grave.InevitableAsk", { target: esc(data.target) }) }));
-
-/** Create thralls for a caster from the GM's side (the data is built here; the GM creates them) */
-async function asCasterCreate(caster, points, options) {
-    return createThrallsAt(caster, points, options);
-}
-
-/* -------------------------------------------- */
 /*  Using feats and actions                     */
 /* -------------------------------------------- */
 
@@ -540,10 +472,6 @@ const FEAT_USES = {
         }
         await postNote(parts.join(" "), { actor: caster });
     },
-    async "body-shield"(caster, token) {
-        const thrall = await pickThrall(caster, { near: token, range: 5 });
-        if (thrall) await destroyThrall(thrall, "caster");
-    },
     async "wings-of-bone-and-sinew"(caster, token) {
         const thrall = await pickThrall(caster, { near: token, range: 30 });
         if (!thrall) return;
@@ -598,11 +526,6 @@ const FEAT_USES = {
     },
     async "instinctual-creation"(caster, token) {
         await instinctualCreation(caster, token);
-    },
-    async "inevitable-return"(caster, token) {
-        const art = await thrallArt(grimFascinationOf(caster));
-        const points = await placeThralls({ count: 1, img: art.token, casterToken: token, range: 30, allowOccupied: true });
-        if (points.length) await createThrallsAt(caster, points, { sourceName: t("Grave.InevitableReturn"), art });
     },
     async "collateral-reinforcement"(caster) {
         const thralls = thrallsOf(caster);
@@ -847,7 +770,7 @@ export async function onCreateMine(message) {
     const caster = message.actor;
     if (!caster) return;
     if (isUseCard(message)) {
-        const fn = FEAT_USES[slugOf(message.item)];
+        const fn = FEAT_USES[slugOf(message.item)] ?? featUseHandlers[slugOf(message.item)];
         if (fn) await fn(caster, message.token ?? tokenOfActor(caster), message).catch((err) => warn(`Necromancer ${slugOf(message.item)}`, err));
     }
     if (caster.type === "character" && isStrikeAttack(message)) await onStrikeMine(message).catch((err) => warn("Necromancer Strike", err));

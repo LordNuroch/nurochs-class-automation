@@ -19,7 +19,7 @@ const ENGLISH_LABELS = {
     failure: "Failure",
     criticalFailure: "Critical Failure",
 };
-const NUMBER_WORDS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, ten: 10 };
+export const NUMBER_WORDS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, ten: 10 };
 
 /* -------------------------------------------- */
 /*  Basics                                      */
@@ -1155,10 +1155,12 @@ export function subtractFrom(roll, test, amount) {
 /* -------------------------------------------- */
 
 export const SPELL_MOD = "pf2e-spell-auto-apply";
+/** Nuroch's General Automations: the save, target and area engine */
+export const ENGINE = "nurochs-general-automations";
 
-/** This module's and the Spell Automation module's saves stored on a card, by token id */
+/** This module's and General Automations' saves stored on a card, by token id (Spell Automation's from older cards) */
 export function storedSaves(message) {
-    return { ...(message?.flags?.[SPELL_MOD]?.saves ?? {}), ...(message?.flags?.[MOD]?.saves ?? {}) };
+    return { ...(message?.flags?.[SPELL_MOD]?.saves ?? {}), ...(message?.flags?.[ENGINE]?.saves ?? {}), ...(message?.flags?.[MOD]?.saves ?? {}) };
 }
 
 /** Roll a save without its own chat card; resolves to the stored form (Target Helper's save shape) */
@@ -1199,9 +1201,9 @@ export async function rollSaveQuietly({ token, statistic, dc, item, origin, secr
     };
 }
 
-/** The card's own Saves list (drawn here only when the Spell Automation module isn't there to draw it) */
+/** The card's own Saves list (drawn here only when General Automations isn't there to draw it) */
 export function renderStoredSaves(message, html) {
-    if (game.modules.get(SPELL_MOD)?.active) return;
+    if (game.modules.get(ENGINE)?.active) return;
     const root = html instanceof HTMLElement ? html : html?.[0];
     const saves = storedSaves(message);
     const ids = Object.keys(saves).filter((id) => saves[id]?.success);
@@ -1224,7 +1226,7 @@ export function renderStoredSaves(message, html) {
         const roll = hidden ? "" : ` <span class="pnca-save-roll">${Number(d.value) || ""}</span>`;
         return `<li class="pnca-save ${hidden ? "" : `pnca-degree-${d.success}`}"><span>${esc(nameOf(id, d))}</span><span class="pnca-save-stat">${esc(stat)}</span><span class="pnca-save-result">${esc(result)}${roll}</span></li>`;
     });
-    for (const uuid of message.flags?.[MOD]?.targets ?? message.flags?.[SPELL_MOD]?.targets ?? []) {
+    for (const uuid of message.flags?.[MOD]?.targets ?? message.flags?.[ENGINE]?.targets ?? message.flags?.[SPELL_MOD]?.targets ?? []) {
         const tok = resolveTokens([uuid])[0];
         if (!tok || saves[tok.id]) continue;
         rows.push(`<li class="pnca-save pnca-save-waiting"><span>${esc(tok.name)}</span><span></span><span class="pnca-save-result">${esc(t("Saves.Waiting"))}</span></li>`);

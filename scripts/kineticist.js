@@ -136,7 +136,8 @@ function impulseItemOf(message) {
     return isImpulse(doc) ? doc : null;
 }
 
-const SPELL_MOD = "pf2e-spell-auto-apply";
+/** Nuroch's General Automations: the save, target and area engine */
+const ENGINE = "nurochs-general-automations";
 const RTH = "pf2e-target-helper";
 const RTH_DEGREES = ["criticalFailure", "failure", "success", "criticalSuccess"];
 
@@ -166,11 +167,11 @@ function rthAutoRolls(message, tokenId, npc) {
 function targetsFor(message, group) {
     const sources = [
         message?.flags?.[MOD]?.targets,
-        message?.flags?.[SPELL_MOD]?.targets,
+        message?.flags?.[ENGINE]?.targets,
         toolbeltData(message)?.targets,
         group?.flags?.[MOD]?.targets,
         group?.flags?.[MOD]?.areaTargets,
-        group?.flags?.[SPELL_MOD]?.targets,
+        group?.flags?.[ENGINE]?.targets,
         toolbeltData(group)?.targets,
         ctxOf(message)?.target?.token ? [ctxOf(message).target.token] : null,
     ];
@@ -780,8 +781,8 @@ async function rollNpcSaves(group, tokens) {
         const actor = token.actor;
         if (!actor || actor === origin) continue;
         if (isPlayerCreature(actor)) {
-            // Players roll their own: Spell Automation prompts them; without it, ask here
-            if (game.modules.get(SPELL_MOD)?.active || isDone(group, `pcsave-${token.id}`)) continue;
+            // Players roll their own: General Automations prompts them; without it, ask here
+            if (game.modules.get(ENGINE)?.active || isDone(group, `pcsave-${token.id}`)) continue;
             if (savesIn(group, token).length) continue;
             await markDone(group, `pcsave-${token.id}`);
             promptSave(token, { saveType: save.type, dc, item, origin }).catch((err) => warn(err));
@@ -1689,12 +1690,12 @@ export async function onUpdateGM(message, changes) {
         }
     }
     // The area was placed after the impulse was used: roll the NPCs' saves now
-    const placed = changes?.flags?.[SPELL_MOD]?.targets || changes?.flags?.[SPELL_MOD]?.awaitingArea === false;
+    const placed = changes?.flags?.[ENGINE]?.targets || changes?.flags?.[ENGINE]?.awaitingArea === false;
     if (placed && !awaitingArea(message) && isUseCard(message) && impulseItemOf(message)) {
         const tokens = targetsFor(message, message);
         await rollNpcSaves(message, tokens);
         // Effects the impulse links, held back while the area was being placed
-        if (changes?.flags?.[SPELL_MOD]?.awaitingArea === false && !isDone(message, "use-effects")) {
+        if (changes?.flags?.[ENGINE]?.awaitingArea === false && !isDone(message, "use-effects")) {
             await markDone(message, "use-effects");
             await Extra.applyUseEffects(message, message.item, tokens).catch((err) => warn(err));
         }
@@ -1710,7 +1711,7 @@ export async function onUpdateGM(message, changes) {
         return;
     }
     // A save written into the card's own Saves list
-    if ((changes?.flags?.[MOD]?.saves || changes?.flags?.[SPELL_MOD]?.saves) && setting("kinSaves") && impulseItemOf(message)) {
+    if ((changes?.flags?.[MOD]?.saves || changes?.flags?.[ENGINE]?.saves) && setting("kinSaves") && impulseItemOf(message)) {
         const group = groupOf(message);
         const scene = game.scenes?.get?.(message.speaker?.scene) ?? canvas?.scene;
         for (const [id, data] of Object.entries(storedSaves(message))) {
@@ -1736,17 +1737,17 @@ export async function onUpdateGM(message, changes) {
 /*  Area impulses: damage after the area and the saves */
 /* -------------------------------------------- */
 
-/** Is the card's area still being placed (Spell Automation holds saves and targets until it is)? */
+/** Is the card's area still being placed (General Automations holds saves and targets until it is)? */
 export function awaitingArea(message) {
-    return !!message?.flags?.[SPELL_MOD]?.awaitingArea;
+    return !!message?.flags?.[ENGINE]?.awaitingArea;
 }
 
-/** Will the Spell Automation module ask this client to place the impulse's area? */
+/** Will General Automations ask this client to place the impulse's area? */
 export function placesAreaFirst(item) {
-    const spell = game.modules.get(SPELL_MOD);
+    const spell = game.modules.get(ENGINE);
     if (!spell?.active) return false;
     try {
-        if (!game.settings.get(SPELL_MOD, "autoPlaceAreas")) return false;
+        if (!game.settings.get(ENGINE, "autoPlaceAreas")) return false;
     } catch {
         return false;
     }
@@ -1782,10 +1783,10 @@ export function deferAreaDamage(card, item, raw) {
         const message = game.messages.get(state.card);
         if (!message) return finish();
         if (awaitingArea(message)) return; // still being placed
-        const uuids = message.flags?.[SPELL_MOD]?.targets;
+        const uuids = message.flags?.[ENGINE]?.targets;
         let tokens;
         if (Array.isArray(uuids)) tokens = resolveTokens(uuids);
-        else if (message.flags?.[SPELL_MOD]?.awaitingArea === false) tokens = targetsFor(message, message); // placement cancelled: use targets
+        else if (message.flags?.[ENGINE]?.awaitingArea === false) tokens = targetsFor(message, message); // placement cancelled: use targets
         else return; // not placed yet
         if (!tokens.length) return finish(); // nobody in the area
         if (tokens.every((tok) => savesIn(message, tok).length > 0)) return void roll(tokens);

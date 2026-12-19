@@ -18,12 +18,14 @@ import {
 } from "./core.js";
 import {
     slugOf, hasFeat, thrallsOf, thrallInfoOf, destroyThrall, destroyHandlers, deathHandlers, createdHandlers,
+    moveHandlers, mineMessageHandlers, gmMessageHandlers,
     createThrallsAt, placeThralls, thrallArt, grimFascinationOf, casterSpellStats, spellOf, isSpellCastMessage,
     rectsOverlap, SIZE_SQUARES,
 } from "./necromancer.js";
 import { feetApart, pickThrall, clickToken } from "./grave.js";
 
 const SPELL_MOD = "pf2e-spell-auto-apply";
+const ENGINE = "nurochs-general-automations";
 const EFFECTS = {
     overburdening: "Compendium.pf2e.feat-effects.Item.RT4mBRa3UlnALH3O",
 };
@@ -50,17 +52,18 @@ function centerOf(doc) {
 function tokenOfActor(actor) {
     return actor?.token ?? actor?.getActiveTokens?.(false, true)?.[0] ?? null;
 }
-function degreeName(degree) {
+export function degreeName(degree) {
     const key = DEGREES[degree];
     return key ? t(`Grave.Degree.${key}`) : "—";
 }
+/** General Automations' save and area engine (its area picker) */
 function spellAutomation() {
-    const mod = game.modules?.get?.(SPELL_MOD);
-    return mod?.active ? mod.api ?? null : null;
+    const mod = game.modules?.get?.(ENGINE);
+    return mod?.active ? mod.api?.engine ?? globalThis.NurochEngine ?? null : null;
 }
 
 /** A save for this token: players roll it, NPCs are rolled; resolves to 0-3 or null */
-async function rollSave(tok, statistic, dc, extraRollOptions = []) {
+export async function rollSave(tok, statistic, dc, extraRollOptions = []) {
     if (isPlayerCreature(tok.actor)) return promptSave(tok, { saveType: statistic, dc, extraRollOptions });
     const stored = await rollSaveQuietly({ token: tok, statistic, dc, secret: true, extraRollOptions });
     const deg = DEGREES.indexOf(stored?.success ?? "");
@@ -78,7 +81,7 @@ onGM("necHeal2", async ({ actor, amount }) => {
     const doc = await fromUuid(actor);
     return doc ? healActor(doc, amount) : 0;
 });
-async function heal(actor, amount) {
+export async function heal(actor, amount) {
     if (actor?.isOwner || isActiveGM()) return healActor(actor, amount);
     return (await asGM({ action: "necHeal2", actor: actor.uuid, amount })) ?? 0;
 }
@@ -164,7 +167,7 @@ onGM("necRegion", async ({ sceneId, data }) => {
     const [region] = await scene.createEmbeddedDocuments("Region", [data]);
     return region?.id ?? null;
 });
-async function createNecroRegion(scene, { name, shape, kind, caster, color = "#6b1d1d", difficult = 0, seconds = 60, extra = {} }) {
+export async function createNecroRegion(scene, { name, shape, kind, caster, color = "#6b1d1d", difficult = 0, seconds = 60, extra = {} }) {
     const data = {
         name,
         shapes: [shape],
@@ -180,7 +183,7 @@ async function createNecroRegion(scene, { name, shape, kind, caster, color = "#6
     return asGM({ action: "necRegion", sceneId: scene.id, data });
 }
 
-/** Place an area with Spell Automation's picker from an origin (a token-like space); null if it isn't there */
+/** Place an area with General Automations' picker from an origin (a token-like space); null if it isn't there */
 async function placeShape(spec, origin, name) {
     const api = spellAutomation();
     if (!api?.placeAreaShape) {
@@ -194,7 +197,7 @@ async function placeShape(spec, origin, name) {
 /*  Grave spells with areas                     */
 /* -------------------------------------------- */
 
-/** After a spell that used a thrall: the areas Spell Automation can't place on its own */
+/** After a spell that used a thrall: the areas General Automations can't place on its own */
 async function afterThrallSpellAreas(message, plan) {
     const caster = message.actor;
     const spell = spellOf(message);
@@ -223,7 +226,7 @@ async function afterThrallSpellAreas(message, plan) {
     }
 }
 
-/** GM: Zombie Horde's burst (placed by Spell Automation) becomes difficult terrain and is tracked */
+/** GM: Zombie Horde's burst (placed by General Automations) becomes difficult terrain and is tracked */
 export async function onRegionCreated(region) {
     if (!on() || !isActiveGM()) return;
     const messageId = region.flags?.pf2e?.messageId;
@@ -337,7 +340,7 @@ export async function onTokenMoved(doc, changes, options) {
             }
         }
     }
-    if (fromPos) await boneBurstOnMove(doc, fromPos);
+    for (const fn of moveHandlers) await Promise.resolve(fn({ doc, fromPos, changes, options })).catch((err) => warn("Move", err));
     await ectoplasmRefresh(scene);
 }
 
@@ -387,7 +390,7 @@ function squareTaken(scene, p, size) {
 }
 
 /** Free squares around a token or an area, closest first */
-function freeSquaresAround(scene, center, radiusPx, count) {
+export function freeSquaresAround(scene, center, radiusPx, count) {
     const size = gridSizeOf(scene);
     const out = [];
     for (let ring = 0; ring < 6 && out.length < count; ring++) {
@@ -525,58 +528,6 @@ async function ectoplasmRefresh(scene) {
 }
 
 /* -------------------------------------------- */
-/*  Bone Burst                                  */
-/* -------------------------------------------- */
-
-const boneBurstAsked = new Map();
-
-/** Thralls of a necromancer with Bone Burst adjacent to this creature, with the caster within 30 feet */
-function boneBurstChances(creatureDoc, at = null) {
-    const scene = creatureDoc.parent;
-    const where = at ? { ...creatureDoc, x: at.x, y: at.y, parent: scene } : creatureDoc;
-    const out = [];
-    for (const tok of scene?.tokens ?? []) {
-        const info = thrallInfoOf(tok);
-        if (!info) continue;
-        const caster = fromUuidSync(info.caster);
-        if (!caster || !hasFeat(caster, "bone-burst") || !isEnemyOf(caster, creatureDoc.actor)) continue;
-        const casterToken = tokenOfActor(caster);
-        if (!casterToken || feetApart(casterToken, tok) > 30) continue;
-        if (feetApart(tok, where) > 5) continue;
-        out.push({ caster, thrall: tok });
-    }
-    return out;
-}
-
-async function offerBoneBurst(creatureDoc, at = null) {
-    const chances = boneBurstChances(creatureDoc, at);
-    const done = new Set();
-    for (const { caster, thrall } of chances) {
-        if (done.has(caster.id)) continue;
-        const key = `${caster.id}:${roundKey() ?? Math.floor(Date.now() / 6000)}`;
-        if (boneBurstAsked.get(caster.id) === key) continue;
-        const prompter = game.modules.get("pf2e-shield-block-prompt");
-        if (prompter?.active && prompter.api?.isReactionAvailable && !prompter.api.isReactionAvailable(caster, "general")) continue;
-        done.add(caster.id);
-        const yes = await askOwner(caster, { kind: "confirm", title: t("GraveMore.BoneBurst"), content: t("GraveMore.BoneBurstAsk", { target: esc(creatureDoc.name) }) }, 30_000);
-        if (!yes) continue;
-        boneBurstAsked.set(caster.id, key);
-        if (prompter?.active) await prompter.api?.markReactionUsed?.(caster, "general", t("GraveMore.BoneBurst"))?.catch?.(() => {});
-        await destroyThrall(thrall, "caster");
-        const level = Number(caster.level ?? 1);
-        const dice = level >= 18 ? 4 : level >= 12 ? 3 : 2;
-        const degree = await rollSave(creatureDoc, "reflex", casterSpellStats(caster).dc, ["area-effect", "damaging-effect"]);
-        const mult = [2, 1, 0.5, 0][degree ?? 1];
-        if (mult > 0) await rollAndApply(`${dice}d10[piercing]`, creatureDoc, { origin: caster, flavor: t("GraveMore.BoneBurstFlavor", { result: degreeName(degree) }), mult });
-    }
-}
-
-/** A creature leaves a square during a move: Bone Burst if it started adjacent to a thrall */
-async function boneBurstOnMove(doc, fromPos) {
-    await offerBoneBurst(doc, fromPos);
-}
-
-/* -------------------------------------------- */
 /*  Spellshapes and next-spell feats            */
 /* -------------------------------------------- */
 
@@ -697,7 +648,7 @@ export async function onEffectDeleted(item) {
 
 /** Overburdening Spell: the single target gets the effect */
 async function overburden(message) {
-    const targets = message.flags?.[SPELL_MOD]?.targets ?? [...(game.user.targets ?? [])].map((tk) => tk.document?.uuid).filter(Boolean);
+    const targets = message.flags?.[ENGINE]?.targets ?? message.flags?.[SPELL_MOD]?.targets ?? [...(game.user.targets ?? [])].map((tk) => tk.document?.uuid).filter(Boolean);
     if (targets.length !== 1) {
         ui.notifications.warn(t("GraveMore.OverburdenOne"));
         return;
@@ -765,92 +716,6 @@ export async function onUpdateGM(message) {
     const healed = await healActor(target.actor, amount);
     await target.actor.setFlag?.(MOD, "lifeTapAt", now).catch?.(() => {});
     await postNote(t("GraveMore.LifeTap", { name: esc(target.name), healed }), { actor: caster });
-}
-
-/* -------------------------------------------- */
-/*  Deaths: Blood Pool, Final Spite             */
-/* -------------------------------------------- */
-
-deathHandlers.push(async ({ actor, token }) => {
-    if (!on() || !isActiveGM()) return;
-    const scene = token.parent;
-    // Blood Pool: a creature with blood dies within 30 feet
-    const traits = actor.system?.traits?.value ?? [];
-    const bloodless = ["construct", "undead", "elemental", "ooze", "plant"].some((tr) => (Array.isArray(traits) ? traits.includes(tr) : false));
-    if (actor.type === "npc" && !bloodless) {
-        for (const tok of scene?.tokens ?? []) {
-            const caster = tok.actor;
-            if (!caster || caster.type !== "character" || !hasFeat(caster, "blood-pool") || feetApart(tok, token) > 30) continue;
-            const prompter = game.modules.get("pf2e-shield-block-prompt");
-            if (prompter?.active && prompter.api?.isReactionAvailable && !prompter.api.isReactionAvailable(caster, "general")) continue;
-            const yes = await askOwner(caster, { kind: "confirm", title: t("GraveMore.PoolTitle"), content: t("GraveMore.PoolCreate", { target: esc(token.name) }) }, 30_000);
-            if (!yes) continue;
-            if (prompter?.active) await prompter.api?.markReactionUsed?.(caster, "general", t("GraveMore.PoolTitle"))?.catch?.(() => {});
-            const [spot] = freeSquaresAround(scene, centerOf(token), (gridSizeOf(scene) * (token.width ?? 1)) / 2, 1);
-            if (!spot) continue;
-            const size = gridSizeOf(scene);
-            await createNecroRegion(scene, { name: t("GraveMore.PoolTitle"), shape: { type: "rectangle", x: spot.x, y: spot.y, width: size, height: size, rotation: 0 }, kind: "blood-pool", caster, seconds: 60, color: "#b0001a", extra: { amount: Number(caster.level ?? 1) } });
-            break;
-        }
-    }
-    // Final Spite: you or a living ally within 30 feet is reduced to 0 HP
-    const attacker = lastAttackerOf(actor);
-    if (!attacker) return;
-    for (const tok of scene?.tokens ?? []) {
-        const caster = tok.actor;
-        if (!caster || caster.type !== "character" || !hasFeat(caster, "final-spite")) continue;
-        const ally = caster === actor || (!isEnemyOf(caster, actor) && feetApart(tok, token) <= 30 && !(traits.includes?.("undead")));
-        if (!ally || !isEnemyOf(caster, attacker.actor)) continue;
-        const last = caster.getFlag?.(MOD, "finalSpiteAt") ?? -Infinity;
-        if ((game.time?.worldTime ?? 0) - last < 600) continue;
-        const yes = await askOwner(caster, { kind: "confirm", title: t("GraveMore.FinalSpite"), content: t("GraveMore.FinalSpiteAsk", { target: esc(attacker.name), ally: esc(token.name) }) }, 30_000);
-        if (!yes) continue;
-        await caster.setFlag(MOD, "finalSpiteAt", game.time?.worldTime ?? 0);
-        let degree = await rollSave(attacker, "fortitude", casterSpellStats(caster).dc, ["damaging-effect"]);
-        // killed (an NPC at 0 HP dies): one degree worse
-        if (degree !== null && actor.type === "npc") degree = Math.max(0, degree - 1);
-        const dice = [8, 4, 2, 0][degree ?? 1];
-        if (dice) await rollAndApply(`${dice}d4[persistent,poison]`, attacker, { origin: caster, flavor: t("GraveMore.FinalSpiteFlavor", { result: degreeName(degree) }) });
-        break;
-    }
-});
-
-/** The creature behind the most recent damage roll aimed at this actor */
-function lastAttackerOf(actor) {
-    const recent = [...(game.messages?.contents ?? [])].slice(-15).reverse();
-    for (const m of recent) {
-        const ctx = m.flags?.pf2e?.context;
-        if (ctx?.type !== "damage-roll") continue;
-        const target = ctx.target?.actor ?? null;
-        const targets = m.flags?.[SPELL_MOD]?.targets ?? [];
-        const hit = target === actor.uuid || targets.some((u) => fromUuidSync(u)?.actor === actor);
-        if (!hit) continue;
-        const tok = m.token ?? tokenOfActor(m.actor);
-        if (tok?.actor && tok.actor !== actor) return tok;
-    }
-    return null;
-}
-
-/* -------------------------------------------- */
-/*  Poison Drinker                              */
-/* -------------------------------------------- */
-
-async function poisonDrinker(message) {
-    const ctx = message.flags?.pf2e?.context ?? {};
-    const actor = message.actor;
-    if (ctx.type !== "saving-throw" || ctx.outcome !== "criticalSuccess" || !hasFeat(actor, "poison-drinker")) return;
-    if (!(ctx.domains ?? []).includes("fortitude") && message.flags?.pf2e?.modifierName !== "fortitude") return;
-    const options = ctx.options ?? [];
-    const origin = message.flags?.pf2e?.origin;
-    const item = origin?.uuid ? fromUuidSync(origin.uuid) : null;
-    const poison = options.includes("item:trait:poison") || options.includes("origin:item:trait:poison") || (item?.system?.traits?.value ?? []).includes("poison");
-    if (!poison) return;
-    const amount = item?.type === "spell" ? 2 * Number(origin.castRank ?? item.rank ?? 1) : Number(item?.level ?? item?.system?.level?.value ?? 1);
-    if (!(await confirmDialog({ title: t("GraveMore.PoisonDrinker"), content: t("GraveMore.PoisonAsk", { amount }) }))) return;
-    const prompter = game.modules.get("pf2e-shield-block-prompt");
-    if (prompter?.active) await prompter.api?.markReactionUsed?.(actor, "general", t("GraveMore.PoisonDrinker"))?.catch?.(() => {});
-    const healed = await heal(actor, amount);
-    await postNote(t("GraveMore.PoisonHealed", { caster: esc(actor.name), healed }), { actor });
 }
 
 /* -------------------------------------------- */
@@ -989,20 +854,14 @@ export async function onCreateMine(message) {
         if (feats.includes("vampiric-spell") || feats.includes("infuse-void")) await trackSpell(message, feats);
         if (feats.includes("overburdening-spell")) await overburden(message).catch((err) => warn("Overburdening Spell", err));
     }
-    await poisonDrinker(message).catch((err) => warn("Poison Drinker", err));
+    for (const fn of mineMessageHandlers) await Promise.resolve(fn(message)).catch((err) => warn("Message", err));
 }
 
 export async function onCreateGM(message) {
     if (!on()) return;
     const ctx = message.flags?.pf2e?.context ?? {};
-    const actor = message.actor;
-    const token = message.token ?? tokenOfActor(actor);
-    // Bone Burst: a ranged attack, or a manipulate action (a spell with the trait), next to a thrall
-    if (token && actor && !thrallInfoOf(token)) {
-        const ranged = ctx.type === "attack-roll" && (ctx.options ?? []).some((o) => o === "item:ranged" || o === "ranged" || o.startsWith("item:range-increment"));
-        const manipulate = isSpellCastMessage(message) && (spellOf(message)?.system?.traits?.value ?? []).includes("manipulate");
-        if (ranged || manipulate) await offerBoneBurst(token).catch((err) => warn("Bone Burst", err));
-    }
+    void ctx;
+    for (const fn of gmMessageHandlers) await Promise.resolve(fn(message)).catch((err) => warn("Message", err));
     await perfectedCrit(message).catch((err) => warn("Perfected Thrall", err));
 }
 

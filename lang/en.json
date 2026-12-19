@@ -135,14 +135,6 @@
                 "name": "Kineticist: damage triggers",
                 "hint": "Shattershields' plates soak physical attacks, Spike Skin hurts close attackers and loses a minute per hit, Sea Glass Guardians heal after a critical hit or critical failure."
             },
-            "kinReactions": {
-                "name": "Kineticist: reaction prompts",
-                "hint": "When you take damage, offer Deflecting Wave, Consume Power, Calcifying Sand or Volcanic Escape when they apply. The damage is applied first and what the reaction prevents is given back."
-            },
-            "autoSelfEffects": {
-                "name": "Apply self-effects automatically",
-                "hint": "When you use an action that gives you an effect (Channel Elements, a stance, Raise a Shield…), the effect goes on right away, as if you'd clicked Apply Effect. Choices on the effect, like the kinetic aura's size, are still asked."
-            },
             "useButtons": {
                 "name": "Use buttons on the character sheet",
                 "hint": "Give every Kineticist action and impulse a Use button on the Actions tab. The system only shows one for actions with an effect, a frequency or crafting. Use runs the whole automation; the picture still just posts to chat."
@@ -233,7 +225,6 @@
             "PlateBreaks": "<strong>Shattershields:</strong> a plate soaks {hardness} damage for {name} and shatters ({left} plates left).",
             "SpikeFlavor": "Spike Skin: {name} → {target}",
             "SeaGlass": "Sea Glass Guardians heal {target}",
-            "ReactionRefund": "<strong>{feat}:</strong> {name} prevents {amount} damage (given back).",
             "ResultChanged": "<strong>{target}:</strong> the result changed from {from} to {to}, so what the old result applied was taken back and the new result applied. (Forced movement isn't undone.)"
         },
         "Notify": {
@@ -300,14 +291,6 @@
             "Description": "Created by {name}. Your own armor returns when the impulse ends.",
             "Effect": "{name} is active: the impulse armor replaces your armor. Delete this effect to Dismiss the impulse.",
             "ShieldPrompt": "Also create a {shield} in a free hand?"
-        },
-        "Reaction": {
-            "Title": "Reaction",
-            "Content": "{name} just took {damage} damage. Use a reaction?",
-            "Wave": "Deflecting Wave (resist {value} {type})",
-            "Consume": "Consume Power (resist {value} {type})",
-            "Sand": "Calcifying Sand (resist {value} physical, attacker saves)",
-            "Escape": "Volcanic Escape (lava hits the attacker, you Leap)"
         },
         "Use": {
             "Tooltip": "Use this action: posts it and runs the automation"
@@ -480,8 +463,6 @@
                 "success": "success",
                 "criticalSuccess": "critical success"
             },
-            "InevitableReturn": "Inevitable Return",
-            "InevitableAsk": "<strong>{target}</strong> died within 30 feet. Use your reaction (Inevitable Return) to create a thrall in its space?",
             "ReachReady": "Reach of the Dead: your next spell with a range is cast from one of your thralls within 60 feet.",
             "DirgeReady": "Beckoning Dirge: your next spell this turn is cast from one of your thralls within 60 feet.",
             "ConsumeNeedsZero": "Consume Thrall needs you to have 0 Focus Points.",
@@ -521,7 +502,7 @@
             "GraveOnlyFocus": "{spell} isn't a grave spell, and the Focus Point from Consume Thrall can only be spent on a grave spell. The spell wasn't cast."
         },
         "GraveMore": {
-            "NeedSpellAutomation": "{name}: placing this area needs PF2e Nuroch's Spell Automation. Place it by hand.",
+            "NeedSpellAutomation": "{name}: placing this area needs Nuroch's General Automations. Place it by hand.",
             "TsunamiAsk": "Destroy a second thrall in the cone so its limbs grasp your foes? Each enemy in the area rolls a Fortitude save or is immobilized for 1 round.",
             "TsunamiName": "Flesh Tsunami",
             "SaveResults": "{what}, saves: {results}.",
@@ -535,7 +516,6 @@
             "GoreName": "Blossoming Gore",
             "GoreSave": "Blossoming Gore: {target}'s Fortitude save: {result}. Thralls created: {thralls}.",
             "PoolTitle": "Blood Pool",
-            "PoolCreate": "<strong>{target}</strong> died within 30 feet. Use your reaction (Blood Pool) to pool its blood next to it?",
             "PoolAsk": "You stepped into a blood pool. Absorb it (free action) to regain {amount} Hit Points?",
             "PoolAbsorbed": "{name} absorbs the blood pool and regains {healed} HP.",
             "NightmareFear": "Recurring Nightmare: {target}'s Will save: {result}.",
@@ -556,9 +536,6 @@
                 "hallowed-earth": "An unholy creature that ends its turn within 10 feet of you takes spirit damage (and vitality damage if it's an unholy undead creature). You can Dismiss this.",
                 "ectoplasmic-aura": "You and allies within 30 feet have a +1 circumstance bonus to AC. An enemy that ends its turn in the aura rolls a Fortitude save or can't use reactions until the start of its next turn. You can Dismiss this."
             },
-            "BoneBurst": "Bone Burst",
-            "BoneBurstAsk": "<strong>{target}</strong> acted next to one of your thralls. Use your reaction (Bone Burst) to destroy the thrall in an explosion of bone?",
-            "BoneBurstFlavor": "Bone Burst (Reflex {result})",
             "Ready": {
                 "vampiric-spell": "Vampiric Spell: your next spell that deals damage gives you temporary HP.",
                 "infuse-void": "Infuse Void: your next damaging grave spell deals extra void damage (turn on its spellshape toggle for the damage).",
@@ -570,13 +547,7 @@
             "InfuseVoid": "Infuse Void: a creature fell, and <strong>{caster}</strong> regains {gained} Focus Point.",
             "OverburdenOne": "Overburdening Spell needs a spell that targets a single creature.",
             "LifeTapTitle": "Life Tap: who regains {amount} HP?",
-            "LifeTap": "Life Tap: {name} regains {healed} HP.",
-            "FinalSpite": "Final Spite",
-            "FinalSpiteAsk": "<strong>{target}</strong> just dropped {ally} to 0 HP. Use Final Spite (free action) on it?",
-            "FinalSpiteFlavor": "Final Spite (Fortitude {result})",
-            "PoisonDrinker": "Poison Drinker",
-            "PoisonAsk": "You critically succeeded against a poison. Use your reaction (Poison Drinker) to regain {amount} Hit Points?",
-            "PoisonHealed": "Poison Drinker: <strong>{caster}</strong> regains {healed} HP."
+            "LifeTap": "Life Tap: {name} regains {healed} HP."
         }
     }
 }

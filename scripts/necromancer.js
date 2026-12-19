@@ -5,7 +5,7 @@
  * difficult terrain and creatures that end their move there push the thrall aside.
  */
 
-import { MOD, TOOLBELT, setting, t, log, warn, isActiveGM, esc, stripTags, rawDescription, onGM, asGM } from "./core.js";
+import { MOD, TOOLBELT, setting, t, log, warn, isActiveGM, esc, stripTags, rawDescription, onGM, asGM, NUMBER_WORDS } from "./core.js";
 
 /** Thralls made by PF2e Nuroch's Spell Automation before this moved here */
 const LEGACY = "pf2e-spell-auto-apply";
@@ -774,6 +774,11 @@ export const createdHandlers = [];
 
 /** Reactions to a creature (not a thrall) dropping to 0 HP: fn({ actor, token }) */
 export const deathHandlers = [];
+/** Other modules (the Reaction Prompter) hook in here: a token moved (GM), a message was created (its author / GM), a feat or action's card was posted */
+export const moveHandlers = [];
+export const mineMessageHandlers = [];
+export const gmMessageHandlers = [];
+export const featUseHandlers = {};
 
 /** GM: a thrall at 0 HP is destroyed, so its token goes */
 export async function onThrallHp(actor, changes) {

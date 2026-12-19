@@ -17,7 +17,8 @@ import {
     weaponInfusionEffect,
 } from "./kineticist.js";
 
-const SPELL_MOD = "pf2e-spell-auto-apply";
+/** Nuroch's General Automations: the save, target and area engine */
+const ENGINE = "nurochs-general-automations";
 const DEGREES = ["criticalFailure", "failure", "success", "criticalSuccess"];
 const ELEMENT_COLORS = { air: 0xa8d8ff, earth: 0xa07040, fire: 0xff7a1a, metal: 0xb8c0c8, water: 0x2f8fe0, wood: 0x4caf50 };
 
@@ -403,8 +404,8 @@ onGM("sustainAreas", async ({ card }) => {
     for (const scene of game.scenes?.contents ?? [canvas?.scene].filter(Boolean)) {
         for (const region of scene.regions ?? []) {
             if (region.flags?.pf2e?.messageId !== card) continue;
-            const placed = region.flags?.[SPELL_MOD]?.placed;
-            if (placed?.mode === "timed") await region.update({ [`flags.${SPELL_MOD}.placed.turnsLeft`]: 2 }).catch(() => null);
+            const placed = region.flags?.[ENGINE]?.placed;
+            if (placed?.mode === "timed") await region.update({ [`flags.${ENGINE}.placed.turnsLeft`]: 2 }).catch(() => null);
         }
     }
 });

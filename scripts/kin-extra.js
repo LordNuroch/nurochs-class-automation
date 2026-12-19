@@ -1,8 +1,7 @@
 /**
  * Kineticist, part 2: everything that isn't "a save or an attack against a creature".
  * Armor impulses, effects linked in impulse text, variants, rolling impulse damage, movement (pushes, auras,
- * areas, hazardous terrain), reactions (Deflecting Wave, Consume Power, Calcifying Sand, Volcanic Escape),
- * damage triggers (Shattershields, Spike Skin, Sea Glass Guardians), Lightning Rod, Turn the Wheel of Seasons.
+ * areas, hazardous terrain), damage triggers (Shattershields, Spike Skin, Sea Glass Guardians), Lightning Rod, Turn the Wheel of Seasons.
  */
 
 import {
@@ -18,7 +17,6 @@ import {
     processImpulseTarget, kineticistsOnScene, stanceEffect, driftingPollen, ELEMENTS, placesAreaFirst, deferAreaDamage,
 } from "./kineticist.js";
 
-const SHIELD_MOD = "pf2e-shield-block-prompt";
 const PHYSICAL = ["bludgeoning", "piercing", "slashing", "bleed"];
 const EFFECT_IDS = {
     spikeSkin: "pFEk5cwegWqXvX4D",
@@ -27,7 +25,6 @@ const EFFECT_IDS = {
     kindle: "bWvOkRT3alzllsiG",
     seaGlass: "LOql7Rc5anCse9Nx",
     shattershields: "6hh788S8hznyD66m",
-    consumePower: "m5kXngVAHiprZea1",
 };
 const featEffect = (id) => `Compendium.pf2e.feat-effects.Item.${id}`;
 
@@ -1123,25 +1120,11 @@ onAsk("rollLink", async ({ message, raw, targets = [] }) => {
 /*  Damage being applied: reactions and triggers */
 /* -------------------------------------------- */
 
-function reactionAvailable(actor) {
-    const api = game.modules.get(SHIELD_MOD)?.api;
-    if (moduleActive(SHIELD_MOD) && api?.isReactionAvailable) return api.isReactionAvailable(actor, "general");
-    const round = roundKey();
-    return !round || actor.getFlag(MOD, "reactionRound") !== round;
-}
-
-async function spendReaction(actor, what) {
-    const api = game.modules.get(SHIELD_MOD)?.api;
-    if (moduleActive(SHIELD_MOD) && api?.markReactionUsed) return api.markReactionUsed(actor, "general", what);
-    const round = roundKey();
-    if (round) await actor.setFlag(MOD, "reactionRound", round);
-}
-
-function instancesOf(damage) {
+export function instancesOf(damage) {
     return (damage?.instances ?? []).filter((i) => !i.persistent).map((i) => ({ type: String(i.type), total: i.total ?? 0 }));
 }
 
-function attackerFrom(params) {
+export function attackerFrom(params) {
     const item = params?.item ?? null;
     const actor = item?.actor ?? null;
     const isStrike = !!item && (item.type === "weapon" || item.type === "melee");
@@ -1223,7 +1206,6 @@ async function afterDamage({ actor, token, damage, params, lost }) {
         await spikeSkinAfter(actor, token, damage, attacker, lost);
         await seaGlassAfter(actor, token, params, lost);
     }
-    if (setting("kinReactions") && lost > 0 && actor.isOfType?.("character")) await reactionsAfter(actor, token, damage, params, attacker, lost);
 }
 
 async function spikeSkinAfter(actor, token, damage, attacker, lost) {
@@ -1332,67 +1314,6 @@ onGM("deleteItem", async ({ uuid }) => {
 });
 
 /* -- Reactions: Deflecting Wave, Consume Power, Calcifying Sand, Volcanic Escape -- */
-
-async function reactionsAfter(actor, token, damage, params, attacker, lost) {
-    if (!reactionAvailable(actor)) return;
-    const inst = instancesOf(damage);
-    const level = actor.level ?? 1;
-    const enemy = attacker.actor ? isEnemyOf(actor, attacker.actor) : (params.rollOptions?.has?.("origin:enemy") ?? true);
-    const options = [];
-
-    const wave = featOf(actor, "deflecting-wave");
-    if (wave && enemy && !actor.hasCondition?.("off-guard")) {
-        const candidates = inst.filter((i) => ["acid", "bludgeoning", "fire", "slashing"].includes(i.type) && i.total > 0);
-        const best = candidates
-            .map((i) => ({ ...i, value: ["acid", "fire"].includes(i.type) ? level * 2 : level }))
-            .map((i) => ({ ...i, prevented: Math.min(i.total, i.value) }))
-            .sort((a, b) => b.prevented - a.prevented)[0];
-        if (best) options.push({ feat: wave, prevented: best.prevented, label: t("Reaction.Wave", { type: best.type, value: best.value }) });
-    }
-    const consume = featOf(actor, "consume-power");
-    if (consume) {
-        const best = inst
-            .filter((i) => ["acid", "electricity", "fire", "sonic"].includes(i.type) && i.total > 0)
-            .map((i) => ({ ...i, prevented: Math.min(i.total, level) }))
-            .sort((a, b) => b.prevented - a.prevented)[0];
-        if (best) options.push({ feat: consume, prevented: best.prevented, label: t("Reaction.Consume", { type: best.type, value: level }), consume: true });
-    }
-    const sand = featOf(actor, "calcifying-sand");
-    if (sand && attacker.closeMelee && attacker.actor && enemy) {
-        const physical = inst.filter((i) => PHYSICAL.includes(i.type)).reduce((a, i) => a + i.total, 0);
-        options.push({ feat: sand, prevented: Math.min(physical, level), label: t("Reaction.Sand", { value: level }), card: true, target: attacker.actor });
-    }
-    const escape = featOf(actor, "volcanic-escape");
-    if (escape && attacker.actor && enemy && auraActive(actor)) {
-        const radius = Number(actor.flags?.system?.kineticist?.auraRadius) || 10;
-        const attackerToken = tokenOf(attacker.actor);
-        if (attackerToken && token && distanceBetween(token, attackerToken) <= radius) {
-            options.push({ feat: escape, prevented: 0, label: t("Reaction.Escape"), card: true, target: attacker.actor });
-        }
-    }
-    if (!options.length) return;
-
-    const answer = await askOwner(actor, {
-        kind: "choose",
-        title: t("Reaction.Title"),
-        content: t("Reaction.Content", { name: esc(actor.name), damage: lost }),
-        options: options.map((o, i) => ({ label: o.label, value: i })),
-    }, 30_000);
-    if (answer === null || answer === undefined) return;
-    const pick = options[answer];
-    if (!pick) return;
-    await spendReaction(actor, pick.feat.name);
-    const refund = Math.min(pick.prevented, lost);
-    if (refund > 0) {
-        await asGM({ action: "heal", token: token.uuid, amount: refund });
-        await postNote(t("Chat.ReactionRefund", { name: esc(actor.name), feat: esc(pick.feat.name), amount: refund }), { actor });
-    }
-    if (pick.consume && refund > 0) await asGM({ action: "effect", actor: actor.uuid, uuid: featEffect(EFFECT_IDS.consumePower) });
-    if (pick.card) {
-        const targetToken = tokenOf(pick.target);
-        await askOwner(actor, { kind: "useCard", item: pick.feat.uuid, targets: targetToken ? [targetToken.uuid] : [] });
-    }
-}
 
 onGM("effect", async ({ actor, uuid }) => {
     const doc = await fromUuid(actor);

@@ -26,7 +26,6 @@ function registerSettings() {
         });
 
     reg("enabled", { type: Boolean, default: true });
-    reg("autoSelfEffects", { type: Boolean, default: true });
     reg("useButtons", { type: Boolean, default: true });
     reg("showDoubledRolls", { type: Boolean, default: true });
 
@@ -98,7 +97,6 @@ function registerSettings() {
         },
     });
     reg("kinDamageTriggers", { type: Boolean, default: true });
-    reg("kinReactions", { type: Boolean, default: true });
     reg("kinStanceTargets", {
         type: String,
         default: "enemies",
@@ -117,8 +115,74 @@ const on = () => {
     }
 };
 
+/** What other modules can use: the Reaction Prompter runs the class reactions with these */
+function buildApi() {
+    return {
+        enabled: () => on(),
+        setting: (key) => {
+            try {
+                return game.settings.get(MOD, key);
+            } catch {
+                return undefined;
+            }
+        },
+        kit: {
+            askOwner: Core.askOwner,
+            asGM: Core.asGM,
+            onAsk: Core.onAsk,
+            onGM: Core.onGM,
+            postNote: Core.postNote,
+            confirmDialog: Core.confirmDialog,
+            choose: Core.choose,
+            tokenOf: Core.tokenOf,
+            isEnemyOf: Core.isEnemyOf,
+            isPlayerCreature: Core.isPlayerCreature,
+            distanceBetween: Core.distanceBetween,
+            roundKey: Core.roundKey,
+            rollAndApply: Core.rollAndApply,
+            addEffectFromUuid: Core.addEffectFromUuid,
+            // Kineticist
+            auraActive: Kineticist.auraActive,
+            stanceEffect: Kineticist.stanceEffect,
+            attackerFrom: KinExtra.attackerFrom,
+            instancesOf: KinExtra.instancesOf,
+            // Necromancer
+            hasFeat: Necromancer.hasFeat,
+            slugOf: Necromancer.slugOf,
+            thrallsOf: Necromancer.thrallsOf,
+            thrallInfoOf: Necromancer.thrallInfoOf,
+            thrallCandidates: Necromancer.thrallCandidates,
+            destroyThrall: Necromancer.destroyThrall,
+            createThrallsAt: Necromancer.createThrallsAt,
+            placeThralls: Necromancer.placeThralls,
+            thrallArt: Necromancer.thrallArt,
+            grimFascinationOf: Necromancer.grimFascinationOf,
+            casterSpellStats: Necromancer.casterSpellStats,
+            isSpellCastMessage: Necromancer.isSpellCastMessage,
+            spellOf: Necromancer.spellOf,
+            feetApart: Grave.feetApart,
+            pickThrall: Grave.pickThrall,
+            createNecroRegion: GraveMore.createNecroRegion,
+            freeSquaresAround: GraveMore.freeSquaresAround,
+            rollSave: GraveMore.rollSave,
+            heal: GraveMore.heal,
+            degreeName: GraveMore.degreeName,
+        },
+        // places to hook in
+        afterDamageHandlers: Core.afterDamageHandlers,
+        deathHandlers: Necromancer.deathHandlers,
+        destroyHandlers: Necromancer.destroyHandlers,
+        moveHandlers: Necromancer.moveHandlers,
+        mineMessageHandlers: Necromancer.mineMessageHandlers,
+        gmMessageHandlers: Necromancer.gmMessageHandlers,
+        featUseHandlers: Necromancer.featUseHandlers,
+    };
+}
+
 Hooks.once("init", () => {
     registerSettings();
+    const module = game.modules.get(MOD);
+    if (module) module.api = { ...(module.api ?? {}), ...buildApi() };
     CONFIG.queries ??= {};
     CONFIG.queries[Q_ASK] = handleAsk;
     CONFIG.queries[Q_GM] = handleGM;
@@ -205,7 +269,9 @@ Hooks.once("ready", () => {
     Hooks.on("createChatMessage", async (message, _options, userId) => {
         if (!on()) return;
         if (userId === game.user.id) {
-            const effect = await Actions.onSelfEffectCard(message).catch((err) => warn("Self-effect", err));
+            // General Automations puts the card's self-effect on; follow-ups (Channel Elements) wait for it
+            const selfEffectFor = game.modules.get("nurochs-general-automations")?.api?.selfEffectFor;
+            const effect = selfEffectFor ? await Promise.resolve(selfEffectFor(message)).catch((err) => warn("Self-effect", err)) : null;
             if (effect) message._pncaSelfEffect = effect;
         }
         for (const c of CLASSES) {
