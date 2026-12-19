@@ -1,0 +1,582 @@
+{
+    "pf2e-nuroch-class-automation": {
+        "Settings": {
+            "enabled": {
+                "name": "Enable class automation",
+                "hint": "Master switch for everything this module does."
+            },
+            "showDoubledRolls": {
+                "name": "Show doubled damage rolls",
+                "hint": "When a critical failure (or critical hit) doubles damage, post the doubled roll in chat so everyone sees the actual numbers."
+            },
+            "necThralls": {
+                "name": "Necromancer: thralls (Create Thrall and other thrall spells)",
+                "hint": "When a necromancer casts Create Thrall (or another spell that creates thralls, like Bloody Tendrils or Skeletal Lancers), they choose 2 thralls or 1 thrall and Command it, pick Small or Medium, then click the map for each one within range. The GM's client creates the thralls with the thrall rules (level –1, 1 HP, the usual immunities, their own checks fail, checks against them succeed, Strike with the caster's spell attack), gives the caster's player ownership, and removes them after 1 minute. Their token art follows the caster's Grim Fascination: skeleton for bone, zombie for flesh, vampire spawn for blood and ghost for spirit. When a thrall is destroyed (it drops to 0 HP, which removes its token, or someone deletes its token), a Blood necromancer regains HP and a Flesh necromancer is asked whether to leave difficult terrain in its space for 10 minutes. Running out of duration counts too, because the trait says thralls are destroyed after 1 minute. A thrall's space is difficult terrain for others (a region that moves with the token), and a creature that ends its move there pushes the thrall into an adjacent free square off its path."
+            },
+            "kinBlastAutoRoll": {
+                "name": "Kineticist: roll Elemental Blast damage",
+                "hint": "Roll the blast's damage automatically on a hit or critical hit (critical damage is doubled in the roll itself). Skipped when PF2e Workbench already auto-rolls strike damage."
+            },
+            "kinBlastApply": {
+                "name": "Kineticist: apply Elemental Blast damage",
+                "hint": "Apply the blast's damage to its target automatically."
+            },
+            "kinCriticalBlast": {
+                "name": "Kineticist: critical blast junctions",
+                "hint": "Earth knocks the target prone, wood immobilizes it, air posts a push reminder. Fire, metal and water are already handled by the system's damage roll."
+            },
+            "kinSaves": {
+                "name": "Kineticist: automate impulse saves",
+                "hint": "Apply what an impulse does to each creature from its saving throw."
+            },
+            "kinSaveDamage": {
+                "name": "Kineticist: apply impulse damage",
+                "hint": "Apply the impulse's damage roll to each creature by its save: basic saves (0 / half / full / double) or what the impulse's text says for each result."
+            },
+            "kinExtraDamage": {
+                "name": "Kineticist: extra damage on a failure",
+                "hint": "Roll and apply damage the impulse adds on a failure or critical failure (Shard Strike's bleed, Winter's persistent cold…)."
+            },
+            "kinEffects": {
+                "name": "Kineticist: conditions from impulses",
+                "hint": "Apply the conditions an impulse imposes by degree of success (Prone on a critical failure, Clumsy until your next turn…).",
+                "all": "Every result",
+                "criticalFailure": "Critical failures only",
+                "off": "Off"
+            },
+            "kinPlainConditions": {
+                "name": "Kineticist: conditions written as plain text",
+                "hint": "Also apply conditions the impulse names without a link (\"is knocked prone\")."
+            },
+            "kinRollNpcSaves": {
+                "name": "Kineticist: roll NPC saves",
+                "hint": "Roll saves for the NPCs an impulse targets or covers with its area."
+            },
+            "kinPrivateNpcSaves": {
+                "name": "Kineticist: NPC saves are private",
+                "hint": "Roll those NPC saves blind (GM only)."
+            },
+            "kinAreaTargets": {
+                "name": "Kineticist: creatures in the area",
+                "hint": "When an impulse's area is placed from its chat card, treat every creature inside it (except the kineticist) as a target."
+            },
+            "kinImpulseAttacks": {
+                "name": "Kineticist: impulse attack damage",
+                "hint": "Magnetic Pinions, Elemental Artillery, Whirling Grindstone…: apply the damage roll to every creature hit (double on a critical hit)."
+            },
+            "kinHealing": {
+                "name": "Kineticist: healing impulses",
+                "hint": "Ocean's Balm, Fresh Produce…: apply the healing roll to the creature you targeted."
+            },
+            "kinImpulseJunction": {
+                "name": "Kineticist: impulse junctions",
+                "hint": "On a 2-action impulse (or 2-action Elemental Blast), once per round: earth +1 AC, wood temporary HP, metal retaliation damage (asks for the type; applied automatically when you're hit), reminders for air and water."
+            },
+            "kinOverflow": {
+                "name": "Kineticist: overflow",
+                "hint": "An overflow impulse deactivates the kinetic aura. 'After the impulse' keeps the aura until the impulse is done (your next action or the end of your turn), so its fire weakness and stances still count for the impulse itself.",
+                "deferred": "After the impulse resolves",
+                "immediate": "Immediately",
+                "off": "Off"
+            },
+            "kinAuraWarnings": {
+                "name": "Kineticist: aura warnings",
+                "hint": "Warn when an impulse is used without an active kinetic aura, or a second overflow impulse in one round."
+            },
+            "kinStancesEnd": {
+                "name": "Kineticist: stances end with the aura",
+                "hint": "Remove stance impulses when the kinetic aura deactivates."
+            },
+            "kinAuraKnockedOut": {
+                "name": "Kineticist: aura ends when knocked out",
+                "hint": "Remove the kinetic aura when the kineticist becomes unconscious or dying."
+            },
+            "kinAuraStances": {
+                "name": "Kineticist: aura stance damage",
+                "hint": "Thermal Nimbus (start of turn), Crowned in Tempest's Fury and Drifting Pollen (end of turn) for creatures in the aura."
+            },
+            "kinStanceTargets": {
+                "name": "Kineticist: who aura stances affect",
+                "hint": "The text says any creature; allies usually resist Thermal Nimbus anyway.",
+                "enemies": "Enemies only",
+                "all": "Every creature (as written)"
+            },
+            "kinAutoRollDamage": {
+                "name": "Kineticist: roll impulse damage",
+                "hint": "Roll an impulse's damage automatically (healing too), and an impulse attack's damage on its first hit. Area impulses with a save (Hail of Splinters and the like) wait until the area is placed and the creatures in it have saved. Rolled through the system's own link, so junctions, stances and item bonuses apply."
+            },
+            "kinVariantPrompt": {
+                "name": "Kineticist: ask which option",
+                "hint": "For impulses with options (Shard Strike's Shards or Spines, Turn the Wheel of Seasons' starting season…), ask which one when it's used."
+            },
+            "kinUseEffects": {
+                "name": "Kineticist: effects from impulses",
+                "hint": "Apply the effects an impulse links (Spike Skin, Born to the Trees, Eternal Torch, Cyclonic Ascent, Ocean's Balm…) to its targets, or to you when it has none. Using one again ends the old one."
+            },
+            "kinArmor": {
+                "name": "Kineticist: armor impulses",
+                "hint": "Armor in Earth, Hardwood Armor and Metal Carapace: the armor replaces your worn armor (keeping its runes, using your best armor proficiency) for 10 minutes, optionally with the shield. Your own armor comes back when it ends. A critical hit shatters Metal Carapace."
+            },
+            "kinMovement": {
+                "name": "Kineticist: movement",
+                "hint": "Pushes and moves the impulses describe: air critical blasts, Roiling Mudslide, Steam Knight, Tumbling Lumber, Weight of Stone, Flinging Updraft, Volcanic Escape, the water junction, and lowering an airborne target on an earth critical blast."
+            },
+            "kinAreas": {
+                "name": "Kineticist: areas and hazardous terrain",
+                "hint": "Damage for each square of an impulse's hazardous terrain a creature moves into (Scorching Column, Rain of Razors, Hell of 1,000,000 Needles, Ravel of Thorns), and what happens inside areas (Rain of Rust, Impenetrable Fog, Infinite Expanse of Bluest Heaven, Tree of Duality)."
+            },
+            "kinHazardTargets": {
+                "name": "Kineticist: who hazardous terrain hurts",
+                "hint": "Hazardous terrain hurts any creature that moves into it, as written.",
+                "all": "Every creature (as written)",
+                "enemies": "Enemies only"
+            },
+            "kinDamageTriggers": {
+                "name": "Kineticist: damage triggers",
+                "hint": "Shattershields' plates soak physical attacks, Spike Skin hurts close attackers and loses a minute per hit, Sea Glass Guardians heal after a critical hit or critical failure."
+            },
+            "kinReactions": {
+                "name": "Kineticist: reaction prompts",
+                "hint": "When you take damage, offer Deflecting Wave, Consume Power, Calcifying Sand or Volcanic Escape when they apply. The damage is applied first and what the reaction prevents is given back."
+            },
+            "autoSelfEffects": {
+                "name": "Apply self-effects automatically",
+                "hint": "When you use an action that gives you an effect (Channel Elements, a stance, Raise a Shield…), the effect goes on right away, as if you'd clicked Apply Effect. Choices on the effect, like the kinetic aura's size, are still asked."
+            },
+            "useButtons": {
+                "name": "Use buttons on the character sheet",
+                "hint": "Give every Kineticist action and impulse a Use button on the Actions tab. The system only shows one for actions with an effect, a frequency or crafting. Use runs the whole automation; the picture still just posts to chat."
+            },
+            "kinChannelFreeAction": {
+                "name": "Kineticist: Channel Elements' free action",
+                "hint": "After Channel Elements, offer its free 1-action Elemental Blast (choose element, damage type, melee or ranged) or a 1-action stance impulse."
+            },
+            "kinDamageWait": {
+                "name": "Kineticist: wait for saves (seconds)",
+                "hint": "After an area impulse's area is placed, how long to wait for missing saves before rolling the damage anyway (late saves are still applied). 0 waits until every save is in."
+            },
+            "kinOneSaveCard": {
+                "name": "Kineticist: all saves on the impulse's card",
+                "hint": "NPC saves against an impulse go on the impulse's own card instead of a card each: into PF2e Toolbelt Target Helper's save section when the card has one, otherwise into a Saves list on the card."
+            },
+            "kinWeaponInfusion": {
+                "name": "Kineticist: Weapon Infusion shape prompt",
+                "hint": "After Weapon Infusion, your next Elemental Blast asks for its weapon shape (melee trait, or the ranged option) and damage type before the attack, and Weapon Infusion ends once that blast is done."
+            },
+            "kinChainInfusion": {
+                "name": "Kineticist: Chain Infusion",
+                "hint": "After Chain Infusion, each hit of your next Elemental Blast offers the next blast from the creature you hit (creatures in range of it, not ones already targeted), with your multiple attack penalty, up to 5 blasts. Damage is rolled once and applied to every creature hit (doubled on a critical hit)."
+            },
+            "kinTwoElement": {
+                "name": "Kineticist: Two-Element Infusion",
+                "hint": "After Two-Element Infusion, your next Elemental Blast asks for the second element and its damage type. The blast uses the better range and damage die and gains both elements' traits (so both critical blasts), and when its damage is applied, half is each element's type."
+            },
+            "kinSustain": {
+                "name": "Kineticist: Sustain reminder",
+                "hint": "Keeps track of impulses you can Sustain. At the start of your turn you can Sustain or Dismiss each one (Effortless Impulse lets you Sustain one for free); one you don't Sustain ends at the end of your turn, and none lasts past its maximum duration."
+            },
+            "kinImperiousAura": {
+                "name": "Kineticist: Imperious Aura",
+                "hint": "With Imperious Aura, the start of your turn offers a free aura stance impulse."
+            },
+            "kinMagneticField": {
+                "name": "Kineticist: Magnetic Field",
+                "hint": "Choose Magnetic Field's polarity when you use it and switch it at the start of your turn. When a metal creature moves the hard way through your aura (away from you on Attract, closer on Repel), a note says those squares are difficult terrain."
+            },
+            "kinDesertWind": {
+                "name": "Kineticist: Desert Wind",
+                "hint": "Attacks across Desert Wind's aura (from outside at someone inside, or from inside at someone outside, except you) get the DC 5 flat check for concealment; a failed check makes the attack miss. Air impulses get the stance's extra slashing damage set for one or several targets automatically."
+            },
+            "kinAirShroud": {
+                "name": "Kineticist: Air Shroud",
+                "hint": "A ranged weapon attack whose path passes through Air Shroud's aura takes its −1 circumstance penalty, and the result is updated."
+            },
+            "kinDrowningMist": {
+                "name": "Kineticist: Drowning Mist",
+                "hint": "Using Drowning Mist puts its stance on (it ends with your aura). A creature that ends its turn in the aura holding its breath (it breathes air and has no swim Speed) attempts the Fortitude save once per round: Sickened 1 on a failure, Sickened 2 on a critical failure, immune for 24 hours on a critical success. Players roll their own."
+            },
+            "kinAuraRing": {
+                "name": "Kineticist: show the kinetic aura on the map",
+                "hint": "Draw the kinetic aura around the kineticist's token while it's active, whenever the system's own ring isn't showing (outside encounters, or on scenes without token vision). Only you see this setting's effect."
+            },
+            "kinOverflowWarning": {
+                "name": "Kineticist: overflow warning",
+                "hint": "Before you use an overflow impulse that would end your kinetic aura while you're in an aura stance, ask to confirm. Its Use button on the sheet is marked too."
+            }
+        },
+        "Chat": {
+            "Speaker": "Class Automation",
+            "DoubledFlavor": "{name} → {target} ({result}): double damage",
+            "ExtraFlavor": "{name} → {target} ({result}): extra damage",
+            "ManualDamage": "<strong>{name}</strong> → {target} ({result}): the text doesn't say how much damage this result takes. Apply it by hand.",
+            "CritEarth": "<strong>Critical Blast (Earth):</strong> {target} is knocked prone.",
+            "CritEarthAir": "<strong>Critical Blast (Earth):</strong> {target} isn't on the ground: it descends up to 20 feet (you choose the distance).",
+            "CritWood": "<strong>Critical Blast (Wood):</strong> {target} is immobilized by roots if it's next to a surface (remove it otherwise). It frees itself with an Interact action and a DC 10 Athletics check.",
+            "CritAir": "<strong>Critical Blast (Air):</strong> push {target} up to 10 feet.",
+            "JunctionAir": "<strong>Impulse Junction (Air):</strong> {name} can Stride up to half their Speed or Step (Fly half their fly Speed) before or after the impulse.",
+            "JunctionWater": "<strong>Impulse Junction (Water):</strong> after the impulse, {name} can move one affected creature 5 feet (10 feet in water): one that's willing, failed its save, or was hit.",
+            "MetalFlavor": "Impulse Junction (Metal): {name} → {target}",
+            "StancesEnded": "{name}'s kinetic aura deactivated, ending: {list}.",
+            "AuraKnockedOut": "{name} is knocked out: the kinetic aura deactivates.",
+            "Overflow": "<strong>Overflow:</strong> {name}'s kinetic aura deactivates after {impulse}. Channel Elements to reactivate it.",
+            "SecondOverflow": "<strong>Overflow:</strong> {name} already used an overflow impulse this round ({impulse} is a second one).",
+            "AuraFlavor": "{name} → {target}",
+            "ConditionalExtra": "<strong>{name}</strong> → {target}: the text adds damage only for some creatures (\"{text}\"). Apply it by hand if it does.",
+            "PollenRoll": "<strong>Drifting Pollen:</strong> {target} attempts a DC {dc} Fortitude save (Sickened 1 and Dazzled on a failure, Sickened 2 on a critical failure).",
+            "CarapaceShatters": "<strong>Metal Carapace:</strong> {name} took a critical hit and the carapace shatters.",
+            "HazardFlavor": "{name}: hazardous terrain → {target} ({count} square(s))",
+            "IceRoll": "<strong>Winter Sleet:</strong> {target} moved on the ice: Acrobatics or Reflex DC {dc}, or it falls prone.",
+            "IceFalls": "<strong>Winter Sleet:</strong> {target} slips and falls prone.",
+            "RustRoll": "<strong>Rain of Rust:</strong> {target} starts its turn in the rain: roll the Fortitude save.",
+            "Season": "<strong>Turn the Wheel of Seasons:</strong> the season turns to {season}.",
+            "PlateHolds": "<strong>Shattershields:</strong> a plate soaks {hardness} damage for {name} ({left} plates left).",
+            "PlateBreaks": "<strong>Shattershields:</strong> a plate soaks {hardness} damage for {name} and shatters ({left} plates left).",
+            "SpikeFlavor": "Spike Skin: {name} → {target}",
+            "SeaGlass": "Sea Glass Guardians heal {target}",
+            "ReactionRefund": "<strong>{feat}:</strong> {name} prevents {amount} damage (given back).",
+            "ResultChanged": "<strong>{target}:</strong> the result changed from {from} to {to}, so what the old result applied was taken back and the new result applied. (Forced movement isn't undone.)"
+        },
+        "Notify": {
+            "AuraOverflowed": "{name}'s kinetic aura deactivated after {overflow} (overflow): Channel Elements before using {impulse}.",
+            "NoAura": "{name} used {impulse} without an active kinetic aura.",
+            "SecondOverflow": "{name} already used an overflow impulse this round.",
+            "TooFar": "Too far: pick a square within {feet} feet.",
+            "PickFling": "Click where {name} lands (up to {feet} feet). Right-click or Esc to skip.",
+            "PickWater": "Click where {name} moves (5 feet, 10 in water). Right-click or Esc to skip.",
+            "PickLeap": "Click where you Leap to (up to half your Speed). Right-click or Esc to skip."
+        },
+        "Dialog": {
+            "Skip": "Skip",
+            "JunctionTitle": "Impulse Junction",
+            "JunctionPick": "You get one impulse junction per round. Which one?",
+            "MetalTitle": "Impulse Junction (Metal)",
+            "MetalPick": "Until the start of your next turn, creatures that touch you or hit you with an unarmed or non-reach melee attack take damage equal to half your level. Which type?",
+            "VariantPick": "Which option?",
+            "DashPick": "Which malady do the herbs treat?",
+            "Malady": {
+                "confused": "Confused",
+                "disease": "Disease",
+                "poison": "Poison",
+                "sickened": "Sickened",
+                "injuries": "Injuries (d10 healing)"
+            },
+            "PushTitle": "Critical Blast (Air)",
+            "PushPick": "Push {name} how far?",
+            "DescendTitle": "Critical Blast (Earth)",
+            "DescendPick": "{name} descends how far?",
+            "WaterTitle": "Impulse Junction (Water)",
+            "WaterPick": "Move which creature?",
+            "Steam": "Emit steam? It hits {count} creature(s) in your aura.",
+            "SaveTitle": "Save: {name}",
+            "SaveContent": "{target} attempts a {save} save against {item}{dc}.",
+            "SaveLater": "Not now"
+        },
+        "Effect": {
+            "MetalJunction": "Impulse Junction (Metal): {type}",
+            "MetalJunctionText": "Until the start of your next turn, each creature that touches you or damages you with an unarmed melee attack or a non-reach melee weapon takes {type} damage equal to half your level (minimum 1). Attacks are handled automatically; apply touches by hand.",
+            "Pollen": "Drifting Pollen: Dazzled",
+            "PollenText": "Dazzled until no longer sickened.",
+            "Skewered": "Lightning Rod: Skewered",
+            "SkeweredText": "–1 circumstance penalty to AC and saves against electricity (–2 if made of metal or wearing metal armor) until the rod is pulled free (Interact, DC 10 Athletics).",
+            "Mud": "Roiling Mudslide: Coated in Mud",
+            "MudText": "Falls prone at the end of any move action other than Crawl or Step, unless it succeeds at an Acrobatics check or Reflex save against the kineticist's class DC.",
+            "AreaText": "From {name}, while inside its area.",
+            "KindleMoved": "Kindle Inner Flames: Moved",
+            "KindleMovedText": "This creature took a move action: its Strikes deal extra fire damage until the end of its turn.",
+            "Ravel": "Ravel of Thorns: Slowed by Thorns",
+            "RavelText": "–10-foot circumstance penalty to Speeds until it leaves the thorns.",
+            "Spring": "20 temporary HP until the start of the kineticist's next turn.",
+            "Autumn": "Concealed until the start of the kineticist's next turn."
+        },
+        "Duration": {
+            "untilStart": "until the start of the next turn",
+            "untilEnd": "until the end of the next turn",
+            "rounds": "rounds",
+            "minutes": "minutes",
+            "hours": "hours",
+            "unlimited": "until removed"
+        },
+        "Armor": {
+            "Description": "Created by {name}. Your own armor returns when the impulse ends.",
+            "Effect": "{name} is active: the impulse armor replaces your armor. Delete this effect to Dismiss the impulse.",
+            "ShieldPrompt": "Also create a {shield} in a free hand?"
+        },
+        "Reaction": {
+            "Title": "Reaction",
+            "Content": "{name} just took {damage} damage. Use a reaction?",
+            "Wave": "Deflecting Wave (resist {value} {type})",
+            "Consume": "Consume Power (resist {value} {type})",
+            "Sand": "Calcifying Sand (resist {value} physical, attacker saves)",
+            "Escape": "Volcanic Escape (lava hits the attacker, you Leap)"
+        },
+        "Use": {
+            "Tooltip": "Use this action: posts it and runs the automation"
+        },
+        "Channel": {
+            "Title": "Channel Elements",
+            "Intro": "As part of Channel Elements, you can use a 1-action Elemental Blast or a 1-action stance impulse.",
+            "Blast": "Elemental Blast (1 action)",
+            "Element": "Element",
+            "DamageType": "Damage type",
+            "Melee": "Melee",
+            "Ranged": "Ranged",
+            "Target": "Target: <strong>{name}</strong>",
+            "NoTarget": "No target: target a creature first, or the blast rolls without one.",
+            "BlastButton": "Blast",
+            "Failed": "The blast couldn't be made (is the kinetic aura active?)."
+        },
+        "Saves": {
+            "Title": "Saves",
+            "Waiting": "waiting…"
+        },
+        "Infusion": {
+            "Title": "Weapon Infusion",
+            "MeleeIntro": "Choose the weapon shape for this melee blast: it gains one of these traits.",
+            "RangedIntro": "Choose the weapon shape for this ranged blast.",
+            "DamageType": "Damage type",
+            "Blast": "Blast",
+            "Cancel": "Cancel",
+            "Shape": {
+                "agile": "Agile",
+                "backswing": "Backswing",
+                "forceful": "Forceful",
+                "reach": "Reach",
+                "sweep": "Sweep",
+                "volley-30": "Range increment 100 feet, volley 30 feet",
+                "propulsive": "Range increment 50 feet, propulsive",
+                "thrown": "Range increment 20 feet, thrown"
+            }
+        },
+        "TwoElement": {
+            "Title": "Two-Element Infusion",
+            "Intro": "First element: {element} ({type}). Choose the second element and its damage type.",
+            "Second": "Second element",
+            "Odd": "If the total is odd, the extra point goes to",
+            "SecondElement": "the second element",
+            "NeedTwo": "{name} needs two blast elements for Two-Element Infusion.",
+            "Split": "when applied, {a} {typeA} and {b} {typeB} (crit effects of both elements included)."
+        },
+        "Chain": {
+            "Title": "Chain Infusion: blast {n}",
+            "Pick": "The blast hit. Chain it from {from} to another creature within {range} feet of it:",
+            "Stop": "Stop the chain",
+            "NoneInRange": "<strong>Chain Infusion:</strong> no other creature within {range} feet of {from}; {name}'s chain ends.",
+            "Ended": "<strong>Chain Infusion:</strong> {name}'s chain ends without a hit, so no damage."
+        },
+        "Sustain": {
+            "Sustained": "<strong>Sustain:</strong> {name} Sustains {impulse}.",
+            "SustainedFree": "<strong>Effortless Impulse:</strong> {name} Sustains {impulse} for free.",
+            "Dismissed": "<strong>Dismiss:</strong> {name} dismisses {impulse}.",
+            "Ended": "<strong>{impulse}</strong> ends ({name} didn't Sustain it, or it reached its maximum duration).",
+            "Maxed": "{impulse} has reached its maximum duration and can't be Sustained again."
+        },
+        "TurnStart": {
+            "Title": "Start of turn: {name}",
+            "Sustained": "Sustained impulses",
+            "Leave": "Leave it (ends at the end of this turn unless Sustained)",
+            "Sustain": "Sustain (1 action)",
+            "Dismiss": "Dismiss",
+            "EndsThisTurn": "ends at the end of this turn",
+            "Maxed": "maximum duration reached",
+            "Effortless": "Effortless Impulse: Sustain one for free",
+            "None": "None",
+            "Imperious": "Imperious Aura",
+            "ImperiousPick": "Use an aura stance impulse for free",
+            "ImperiousUsed": "<strong>Imperious Aura:</strong> {name} uses {stance} as a free action.",
+            "Magnetic": "Magnetic Field",
+            "Done": "Done"
+        },
+        "Magnetic": {
+            "attract": "Attract",
+            "repel": "Repel",
+            "Pick": "Choose the magnetic field's polarity.",
+            "Set": "<strong>Magnetic Field:</strong> {name}'s polarity is now {polarity}.",
+            "Difficult": {
+                "attract": "<strong>Magnetic Field (Attract):</strong> {mover} moved away from {name} in the aura; those squares are difficult terrain for it.",
+                "repel": "<strong>Magnetic Field (Repel):</strong> {mover} moved closer to {name} in the aura; those squares are difficult terrain for it."
+            }
+        },
+        "AirShroud": {
+            "Note": "<strong>Air Shroud:</strong> −1 circumstance penalty (the shot passes through the aura); still a {result}.",
+            "Changed": "<strong>Air Shroud:</strong> −1 circumstance penalty (the shot passes through the aura): now a {result}."
+        },
+        "DesertWind": {
+            "Passed": "<strong>Desert Wind:</strong> the target is concealed, DC 5 flat check: {roll}, passed.",
+            "Missed": "<strong>Desert Wind:</strong> the target is concealed, DC 5 flat check: {roll}, failed. The attack misses."
+        },
+        "Drowning": {
+            "Effect": "Your kinetic aura is difficult terrain for creatures without a swim Speed. Creatures that can't breathe water hold their breath in it and attempt a Fortitude save once per round (Sickened 1 on a failure, Sickened 2 on a critical failure).",
+            "Immune": "Immune to {name}'s Drowning Mist",
+            "ImmuneText": "Critically succeeded against Drowning Mist: immune for 24 hours.",
+            "Sickened": "<strong>Drowning Mist:</strong> moisture seeps into {target}'s lungs: Sickened {value}.",
+            "Region": "{name} (difficult terrain)"
+        },
+        "Overflow": {
+            "Confirm": "{impulse} is an overflow impulse: it ends your kinetic aura, and with it {stances}. Use it anyway?",
+            "Tooltip": "Overflow: using this ends your kinetic aura and {stances}"
+        },
+        "Mantle": {
+            "AddArmor": "Add {armor}'s armor to Assume Earth's Mantle? It lasts as long as the Mantle."
+        },
+        "Thrall": {
+            "Title": "{spell}: create thralls",
+            "Intro": "<strong>{spell}</strong> creates thralls in unoccupied squares within {range} feet.",
+            "Two": "Create 2 thralls",
+            "OneCommand": "Create 1 thrall and Command it right away",
+            "Proliferation": "Thrall Proliferation: one more thrall (once per round)",
+            "HowMany": "How many:",
+            "Size": "Size:",
+            "Create": "Create",
+            "PlaceN": "Click the map to place thrall {n} of {count}. Right-click or Escape stops.",
+            "OutOfRange": "That square is more than {range} feet away. Pick another one.",
+            "Occupied": "That square is occupied. A thrall needs an unoccupied square.",
+            "Name": "Thrall",
+            "Strike": "Thrall Strike",
+            "StrikeText": "Uses the caster's spell attack modifier and counts toward the caster's multiple attack penalty. Deals bludgeoning, piercing or slashing damage.",
+            "TraitName": "Thrall",
+            "TraitText": "A thrall automatically fails all of its own checks, and any check against it automatically succeeds. It acts only when its creator commands it, can't hold its ground (creatures can move into its space as if it were unoccupied; that space is difficult terrain), and can help flank.",
+            "AutoHit": "Any check against a thrall automatically succeeds.",
+            "AutoFail": "A thrall automatically fails its own checks.",
+            "Notes": "<p>Thrall created by <strong>{caster}</strong> with {spell}. It is not a minion and doesn't have the summoned trait. It acts only when commanded (Command a Thrall: Crawl, Drop Prone, Escape, Interact, Stand, Stride or Strike).</p>",
+            "EffectName": "Thrall ({spell})",
+            "EffectText": "Created by {caster} with {spell}. The thrall is destroyed when this effect ends.",
+            "BloodHeal": "<strong>Blood:</strong> {thrall} is destroyed and its blood returns. <strong>{caster}</strong> regains {amount} Hit Point(s).",
+            "BloodFull": "<strong>Blood:</strong> {thrall} is destroyed. <strong>{caster}</strong> would regain {amount} Hit Point(s) but is already at full HP.",
+            "FleshTitle": "Flesh: leave difficult terrain?",
+            "FleshAsk": "<strong>{thrall}</strong> was destroyed. Leave its flesh behind as difficult terrain in its space for 10 minutes?",
+            "FleshName": "Thrall remains ({caster})",
+            "FleshPosted": "<strong>Flesh:</strong> {thrall} is destroyed and leaves difficult terrain in its space for 10 minutes.",
+            "SpaceName": "{thrall}'s space (difficult terrain)",
+            "NoPush": "{mover} ended its move in {thrall}'s space, but there's no free adjacent square off its path to push the thrall into. Move one of them by hand.",
+            "Chat": "<strong>{caster}</strong> creates {count} × <strong>{creature}</strong> with {spell}.",
+            "NeedGM": "A GM has to be logged in to create thralls.",
+            "Failed": "Creating the thralls failed. See the console (F12).",
+            "Cancel": "Cancel",
+            "Mobile": "Mobile Thralls, extra movement:",
+            "Speed": {
+                "climb": "Climb Speed",
+                "swim": "Swim Speed",
+                "fly": "Fly Speed"
+            }
+        },
+        "Grave": {
+            "NotAThrall": "That isn't one of your thralls in range. Click one of them, or right-click to cancel.",
+            "NoThrall": "You have no thralls on this scene.",
+            "NoThrallInRange": "You have no thralls within {range} feet.",
+            "ClickThrall": "Click the thrall to use. Right-click or Escape cancels.",
+            "ClickThrallN": "Click thrall {n} of {count}. Right-click or Escape stops.",
+            "ClickThrallFor": "{spell}: click the thrall to use. Right-click or Escape cancels the spell.",
+            "SpellNeedsThrall": "{spell} needs one of your thralls in range. The spell wasn't cast.",
+            "BoneArmorAsk": "Destroy a second thrall in the cone for bone armor? You and your allies in the area take no damage and get +1 AC until the start of your next turn.",
+            "BoneArmorNone": "Bony Barrage: no second thrall was in the cone, so there's no bone armor.",
+            "BoneArmor": "Bony Barrage: bone armor for {names} (no damage, +1 AC).",
+            "SanguineTitle": "Sanguine Mastery: which creature bleeds?",
+            "SanguineMore": "Sanguine Mastery: {target}'s bleed damage goes up by 1.",
+            "SanguineFlavor": "Sanguine Mastery",
+            "ThickSkin": "Thick Skin: {target}'s Fortitude save: {result}.",
+            "Degree": {
+                "criticalFailure": "critical failure",
+                "failure": "failure",
+                "success": "success",
+                "criticalSuccess": "critical success"
+            },
+            "InevitableReturn": "Inevitable Return",
+            "InevitableAsk": "<strong>{target}</strong> died within 30 feet. Use your reaction (Inevitable Return) to create a thrall in its space?",
+            "ReachReady": "Reach of the Dead: your next spell with a range is cast from one of your thralls within 60 feet.",
+            "DirgeReady": "Beckoning Dirge: your next spell this turn is cast from one of your thralls within 60 feet.",
+            "ConsumeNeedsZero": "Consume Thrall needs you to have 0 Focus Points.",
+            "Consumed": "<strong>{caster}</strong> consumes a thrall and regains {gained} Focus Point (only for a grave spell).",
+            "RefocusTitle": "Refocus",
+            "RefocusAsk": "Destroy one of your thralls to regain 2 Focus Points instead of 1?",
+            "Refocused": "<strong>{caster}</strong> Refocuses and regains {gained} Focus Point(s).",
+            "RefocusFull": "<strong>{caster}</strong> Refocuses (Grave Focus) and refills their focus pool (+{gained}).",
+            "Reclaimed": "<strong>{caster}</strong> destroys {count} thrall(s) with Reclaim Power and regains {healed} HP.",
+            "ReclaimCondition": "Reclaim Power: lower which condition by 1?",
+            "ReclaimLowered": "{condition} goes down by 1.",
+            "PowerHungry": "Power Hungry refills the focus pool.",
+            "WingsName": "Wings of Bone and Sinew",
+            "WingsText": "Fly Speed 30 feet. You can Dismiss the wings.",
+            "OsteoTitle": "Osteo Armaments",
+            "OsteoAsk": "Destroy an adjacent thrall to give the weapon a decaying rune (greater decaying at 16th level)?",
+            "Amalgamation": "Amalgamation",
+            "AmalgamateName": "Amalgamate",
+            "InstantArmy": "Instant Army",
+            "InstinctualCreation": "Instinctual Creation",
+            "InstinctualAsk": "You rolled initiative. Create two thralls in spaces adjacent to you?",
+            "Collateral": "Collateral Reinforcement: {count} thrall(s) are immune to area and splash damage for 1 round.",
+            "CollateralName": "Collateral Reinforcement",
+            "CollateralText": "Immune to area and splash damage.",
+            "MarchTitle": "March of the Dead",
+            "MarchWait": "Move your thralls (each can Stride). Click Done when they've all finished moving.",
+            "MarchDone": "Done",
+            "MarchResults": "March of the Dead, Fortitude saves: {results}. Those who failed are encumbered and slowed 1 until the start of your next turn.",
+            "MarchNone": "March of the Dead: no enemy is adjacent to three or more of your thralls.",
+            "DrainingNone": "Draining Strike: no thrall within 10 feet of you or your target was destroyed, so the extra spirit damage doesn't apply. Turn off the Draining Strike option for the damage roll.",
+            "DrainingHeal": "Draining Strike: <strong>{caster}</strong> regains {healed} HP.",
+            "HeroicTitle": "Bind Heroic Spirit",
+            "HeroicAsk": "A critical hit! Create a thrall in a space adjacent to {target}?",
+            "LancerFlavor": "Skeletal Lancers",
+            "TendrilFlavor": "Bloody Tendrils (Reflex {result})",
+            "TendrilMiss": "Bloody Tendrils: {target} critically succeeds and takes no damage.",
+            "GraveOnlyFocus": "{spell} isn't a grave spell, and the Focus Point from Consume Thrall can only be spent on a grave spell. The spell wasn't cast."
+        },
+        "GraveMore": {
+            "NeedSpellAutomation": "{name}: placing this area needs PF2e Nuroch's Spell Automation. Place it by hand.",
+            "TsunamiAsk": "Destroy a second thrall in the cone so its limbs grasp your foes? Each enemy in the area rolls a Fortitude save or is immobilized for 1 round.",
+            "TsunamiName": "Flesh Tsunami",
+            "SaveResults": "{what}, saves: {results}.",
+            "Kind": {
+                "tsunami": "Flesh Tsunami",
+                "graveyard": "Living Graveyard (prone)"
+            },
+            "HordeFlavor": "Zombie Horde (Fortitude {result})",
+            "HordeGrows": "Zombie Horde: {count} of your thralls in the horde are destroyed, and the burst grows by 5 feet for each (up to 30 feet).",
+            "ThornsFlavor": "Blossoming Gore: the roses' thorns",
+            "GoreName": "Blossoming Gore",
+            "GoreSave": "Blossoming Gore: {target}'s Fortitude save: {result}. Thralls created: {thralls}.",
+            "PoolTitle": "Blood Pool",
+            "PoolCreate": "<strong>{target}</strong> died within 30 feet. Use your reaction (Blood Pool) to pool its blood next to it?",
+            "PoolAsk": "You stepped into a blood pool. Absorb it (free action) to regain {amount} Hit Points?",
+            "PoolAbsorbed": "{name} absorbs the blood pool and regains {healed} HP.",
+            "NightmareFear": "Recurring Nightmare: {target}'s Will save: {result}.",
+            "GraveyardName": "Living Graveyard",
+            "PerfectedName": "Perfected Thrall",
+            "CorruptedName": "Corrupted Ground",
+            "CorruptedFlavor": "Corrupted Ground",
+            "HallowedName": "Hallowed Earth",
+            "HallowedFlavor": "Hallowed Earth",
+            "EctoName": "Ectoplasmic Aura",
+            "EctoAC": "Ectoplasmic Aura (+1 AC)",
+            "EctoACText": "+1 circumstance bonus to AC while within 30 feet of the necromancer's Ectoplasmic Aura.",
+            "EctoSave": "Ectoplasmic Aura: {target}'s Fortitude save: {result}.",
+            "NoReactions": "Ectoplasm: no reactions",
+            "NoReactionsText": "Can't use reactions until the start of its next turn.",
+            "AuraText": {
+                "corrupted-ground": "A holy creature or psychopomp that ends its turn within 10 feet of you takes spirit damage (and void damage if it's a holy living creature). You can Dismiss this.",
+                "hallowed-earth": "An unholy creature that ends its turn within 10 feet of you takes spirit damage (and vitality damage if it's an unholy undead creature). You can Dismiss this.",
+                "ectoplasmic-aura": "You and allies within 30 feet have a +1 circumstance bonus to AC. An enemy that ends its turn in the aura rolls a Fortitude save or can't use reactions until the start of its next turn. You can Dismiss this."
+            },
+            "BoneBurst": "Bone Burst",
+            "BoneBurstAsk": "<strong>{target}</strong> acted next to one of your thralls. Use your reaction (Bone Burst) to destroy the thrall in an explosion of bone?",
+            "BoneBurstFlavor": "Bone Burst (Reflex {result})",
+            "Ready": {
+                "vampiric-spell": "Vampiric Spell: your next spell that deals damage gives you temporary HP.",
+                "infuse-void": "Infuse Void: your next damaging grave spell deals extra void damage (turn on its spellshape toggle for the damage).",
+                "overburdening-spell": "Overburdening Spell: your next spell's single target gets a –15-foot penalty to its Speeds."
+            },
+            "VampiricName": "Vampiric Spell",
+            "VampiricText": "{value} temporary Hit Points from Vampiric Spell, for 1 minute.",
+            "Vampiric": "Vampiric Spell: <strong>{caster}</strong> gains {value} temporary HP for 1 minute.",
+            "InfuseVoid": "Infuse Void: a creature fell, and <strong>{caster}</strong> regains {gained} Focus Point.",
+            "OverburdenOne": "Overburdening Spell needs a spell that targets a single creature.",
+            "LifeTapTitle": "Life Tap: who regains {amount} HP?",
+            "LifeTap": "Life Tap: {name} regains {healed} HP.",
+            "FinalSpite": "Final Spite",
+            "FinalSpiteAsk": "<strong>{target}</strong> just dropped {ally} to 0 HP. Use Final Spite (free action) on it?",
+            "FinalSpiteFlavor": "Final Spite (Fortitude {result})",
+            "PoisonDrinker": "Poison Drinker",
+            "PoisonAsk": "You critically succeeded against a poison. Use your reaction (Poison Drinker) to regain {amount} Hit Points?",
+            "PoisonHealed": "Poison Drinker: <strong>{caster}</strong> regains {healed} HP."
+        }
+    }
+}
