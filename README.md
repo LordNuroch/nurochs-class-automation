@@ -8,6 +8,11 @@ Hero Point rerolls and GM adjustments, self-effects on use). The class reactions
 Bone Burst and the rest) are run by **PF2e Nuroch's Reaction Prompter** 1.4.0 or later, using this module; without it
 they aren't offered. Damage applied here can still be Shield Blocked.
 
+## Working with General Automations' ability results
+
+General Automations 1.5.0 applies the results written in an ability's text. The abilities this module automates
+itself (thralls, grave spells, Necromancer feats, kineticist reactions) are left to it, so nothing is applied twice.
+
 ## Using actions (every class)
 
 - **Self-effects go on by themselves** (done by Nuroch's General Automations). Channel Elements' free blast waits for its aura to be on.
@@ -339,6 +344,36 @@ These areas need Nuroch's General Automations for aiming and are removed when th
 **Limit:** the thrall's Strike and Escape count toward the caster's multiple attack penalty. PF2e doesn't track it, so pick the matching +0, −5 or −10 on the Strike.
 
 Setting: **Necromancer: thralls** (on).
+
+## Other classes (1.10.0)
+
+These run through General Automations' rule engine, so each is listed in its rule editor (under "Built-in rules") and
+can be turned off there.
+
+- **Champion, Aura of Courage:** your frightened is 1 lower when you gain it, and allies within 15 feet lose 1 more at
+  the end of your turn.
+- **Champion, Devoted Guardian:** the ally gets the AC bonus.
+- **Barbarian, Rage:** the temporary Hit Points (your level + Constitution modifier).
+- **Bard, Martial Performance:** your Strike that deals damage extends your composition.
+- **Investigator and others, Agonizing Rebuke:** a creature you Demoralize takes the mental damage at the start of its
+  turns while it's frightened and within 30 feet of you, for up to 1 minute.
+- **Monster Hunter and Known Weaknesses:** a critical success to Recall Knowledge against your prey gives you (and,
+  with Known Weaknesses, your allies) +1 to the next attack against it.
+- **Ranger, Shared Prey and Warden's Boon:** your Hunt Prey is shared with the ally you pick.
+- **Swashbuckler:** Panache ends after a finisher.
+- **Inventor, Invented Vulnerability:** the weakness, of the damage type you pick.
+- **Blood magic users, Transfusion and Blood Shield:** spend sanguimancy Hit Points for fast healing or a blood shield.
+- **Monk, Fuse Stance:** pick the two stances; both stances' effects are on at once.
+
+### Sorcerer: blood magic
+
+When a sorcerer casts a spell from their bloodline (one of its spells, or a focus spell), they're asked which blood
+magic option they want: "Either you gain …, or a target takes …". The choice is applied to them or to the spell's
+first target, with the numbers for the spell's rank (damage per rank, temporary Hit Points equal to the rank). Where
+the bloodline says "you or one target", they're asked who. Setting: **Sorcerer: blood magic** (on).
+
+Hag's Retributive Spite is shown, not applied (it waits for the next creature that damages you). An elemental
+sorcerer's damage type is untyped unless the GM changes it.
 
 ## Settings
 Each feature has its own world setting under **Configure Settings → PF2e Nuroch's Class Automation**.

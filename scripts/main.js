@@ -12,6 +12,8 @@ import * as More from "./kin-more.js";
 import * as Necromancer from "./necromancer.js";
 import * as Grave from "./grave.js";
 import * as GraveMore from "./grave-more.js";
+import * as ClassRules from "./class-rules.js";
+import * as BloodMagic from "./blood-magic.js";
 
 const CLASSES = [Kineticist, Necromancer, Grave, GraveMore];
 
@@ -27,6 +29,7 @@ function registerSettings() {
 
     reg("enabled", { type: Boolean, default: true });
     reg("useButtons", { type: Boolean, default: true });
+    reg("bloodMagic", { type: Boolean, default: true });
     reg("showDoubledRolls", { type: Boolean, default: true });
 
     // Necromancer
@@ -190,7 +193,30 @@ Hooks.once("init", () => {
     CONFIG.queries[Necromancer.Q_FLESH] = Necromancer.askFleshTerrain;
 });
 
+/** Abilities this module applies itself: General Automations leaves their result text to it */
+const HANDLED = [
+    "create-thrall", "bloody-tendrils", "skeletal-lancers", "recurring-nightmare", "conglomerate-of-limbs", "perfected-thrall",
+    "living-graveyard", "zombie-horde", "flesh-tsunami", "blossoming-gore", "life-tap", "bony-barrage", "necrotic-bomb", "bone-spear",
+    "deathly-scream", "dead-weight", "blood-infusion", "muscle-barrier", "song-of-the-soul", "bind-heroic-spirit", "temporary-possession",
+    "calcification", "reanimate-foe", "thick-skin", "march-of-the-dead", "bone-burst", "final-spite", "poison-drinker", "body-shield",
+    "inevitable-return", "blood-pool", "ectoplasmic-aura", "corrupted-ground", "hallowed-earth", "sanguine-mastery", "draining-strike",
+    "collateral-reinforcement", "wings-of-bone-and-sinew", "osteo-armaments", "reclaim-power", "consume-thrall", "amalgamate",
+    "instant-army", "instinctual-creation", "become-as-spirit", "reinforced-skeleton", "vampiric-spell", "infuse-void", "overburdening-spell",
+    "deflecting-wave", "consume-power", "calcifying-sand", "volcanic-escape", "spines", "lightning-rod", "thrall-charge", "sanguine-transference",
+    "reach-of-the-dead", "beckoning-dirge", "grave-focus", "power-hungry", "mobile-thralls", "the-hallowed-dead", "the-unholy-dead",
+];
+
 Hooks.once("ready", () => {
+    try {
+        ClassRules.register();
+    } catch (err) {
+        warn("Could not register the class rules", err);
+    }
+    try {
+        game.modules.get("nurochs-general-automations")?.api?.results?.handled?.(HANDLED);
+    } catch (err) {
+        warn("Could not tell General Automations which abilities this module handles", err);
+    }
     if (game.system?.id !== "pf2e") return;
     try {
         Kineticist.wrapBlastAttack();
@@ -267,6 +293,7 @@ Hooks.once("ready", () => {
     });
 
     Hooks.on("createChatMessage", async (message, _options, userId) => {
+        if (userId === game.user.id && setting("enabled") !== false) BloodMagic.onCast(message).catch((err) => warn("Blood magic", err));
         if (!on()) return;
         if (userId === game.user.id) {
             // General Automations puts the card's self-effect on; follow-ups (Channel Elements) wait for it

@@ -194,6 +194,10 @@
             "kinOverflowWarning": {
                 "name": "Kineticist: overflow warning",
                 "hint": "Before you use an overflow impulse that would end your kinetic aura while you're in an aura stance, ask to confirm. Its Use button on the sheet is marked too."
+            },
+            "bloodMagic": {
+                "name": "Sorcerer: blood magic",
+                "hint": "When a sorcerer casts a bloodline spell, they're asked which blood magic option they want, and it's applied to the spell's target or to them."
             }
         },
         "Chat": {
@@ -548,6 +552,32 @@
             "OverburdenOne": "Overburdening Spell needs a spell that targets a single creature.",
             "LifeTapTitle": "Life Tap: who regains {amount} HP?",
             "LifeTap": "Life Tap: {name} regains {healed} HP."
+        },
+        "BloodMagic": {
+            "Title": "Blood magic ({name})",
+            "Prompt": "{spell} triggers your blood magic. Choose:",
+            "None": "Not now",
+            "BloodMagic": "blood magic",
+            "Who": "Blood magic",
+            "WhoPrompt": "For you, or for {target}?",
+            "Me": "Me",
+            "NoTarget": "Blood magic needs a target: target a creature before casting."
+        },
+        "Rules": {
+            "AgonizingRebuke": "Agonizing Rebuke",
+            "AgonizingRebukeText": "Takes {dice}d4 mental damage at the start of each of its turns while frightened and within 30 feet of the one who Demoralized it, for up to 1 minute.",
+            "WeakSpot": "Weak spot: {name}",
+            "WeakSpotText": "+1 circumstance bonus to your next attack roll against this creature ({feat}).",
+            "PickDamageType": "Pick the damage type",
+            "InventedVulnerability": "Invented Vulnerability",
+            "SanguimancyHP": "Spend sanguimancy Hit Points",
+            "FastHealing": "fast healing {n}",
+            "Transfusion": "Transfusion",
+            "BloodShield": "Blood shield",
+            "Hardness": "Hardness {n}",
+            "BloodShieldText": "+1 circumstance bonus to AC (+2 with 10 or more Hit Points spent) until the start of your next turn. You can Shield Block with it (Hardness {n}); it dissipates after a block.",
+            "SharedPrey": "Share your prey with",
+            "FuseStance": "Pick the two stances to fuse"
         }
     }
 }

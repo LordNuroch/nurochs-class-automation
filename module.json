@@ -1,8 +1,8 @@
 {
     "id": "pf2e-nuroch-class-automation",
     "title": "PF2e Nuroch's Class Automation",
-    "description": "Class automation for PF2e. Kineticist: Elemental Blast damage and critical blast junctions, impulse saves, damage and conditions, impulse attacks, impulse junctions, overflow, stances and aura stances. Necromancer: thralls (Create Thrall and other thrall spells, Grim Fascination art, Blood and Flesh, difficult terrain and pushing), grave spells that use a thrall, destroy-a-thrall feats, Focus Point feats and more. Class reactions are run by PF2e Nuroch's Reaction Prompter.",
-    "version": "1.9.0",
+    "description": "Class automation for PF2e. Kineticist: Elemental Blast damage and critical blast junctions, impulse saves, damage and conditions, impulse attacks, impulse junctions, overflow, stances and aura stances. Necromancer: thralls (Create Thrall and other thrall spells, Grim Fascination art, Blood and Flesh, difficult terrain and pushing), grave spells that use a thrall, destroy-a-thrall feats, Focus Point feats and more. Other classes: sorcerer blood magic, Aura of Courage, Rage, Shared Prey, Invented Vulnerability, Monster Hunter, sanguimancy feats and more. Class reactions are run by PF2e Nuroch's Reaction Prompter.",
+    "version": "1.10.0",
     "authors": [
         {
             "name": "Custom module"
