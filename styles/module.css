@@ -1,5 +1,7 @@
+/* Class Automation. Notes, rows, tags and buttons use General Automations' shared look (UI-GUIDELINES.md). */
 .pnca-note p {
-    margin: 0 0 0.3em;
+    margin: 0 0 0.35em;
+    line-height: 1.4;
 }
 
 .pnca-note p:last-child,
@@ -10,27 +12,15 @@
 .pnca-channel fieldset { margin: 0 0 0.5em; }
 .pnca-channel .form-group { display: flex; gap: 0.5em; align-items: center; margin: 0.25em 0; }
 .pnca-channel .form-group label { flex: 0 0 auto; }
-.pnca-channel .hint { font-size: 0.9em; opacity: 0.8; margin: 0.25em 0 0; }
-
-/* Saves kept on the impulse's card */
-.pnca-saves { margin-top: 0.4em; border-top: 1px solid var(--color-border-light-tertiary, #8884); padding-top: 0.25em; }
-.pnca-saves header { font-weight: bold; font-size: 0.9em; margin-bottom: 0.15em; }
-.pnca-saves ul { list-style: none; margin: 0; padding: 0; }
-.pnca-save { display: grid; grid-template-columns: 1fr auto auto; gap: 0.5em; font-size: 0.9em; padding: 0.1em 0; }
-.pnca-save-stat { opacity: 0.7; }
-.pnca-save-result { font-weight: bold; text-align: right; }
-.pnca-save-roll { font-weight: normal; opacity: 0.75; }
-.pnca-save-waiting .pnca-save-result { font-weight: normal; font-style: italic; opacity: 0.6; }
-.pnca-degree-criticalSuccess .pnca-save-result, .pnca-degree-success .pnca-save-result { color: var(--color-level-success, #2a7d2a); }
-.pnca-degree-failure .pnca-save-result, .pnca-degree-criticalFailure .pnca-save-result { color: var(--color-level-error, #b03030); }
+.pnca-channel .hint { font-size: 0.85em; color: var(--color-text-secondary, inherit); margin: 0.25em 0 0; }
 
 /* Weapon Infusion prompt */
 .pnca-infusion { display: flex; flex-direction: column; gap: 0.25em; margin: 0.4em 0 0.6em; }
 .pnca-infusion label { display: flex; align-items: center; gap: 0.4em; }
 
 /* Start of turn, notes, overflow warning */
-.pnca-turn-start h4 { margin: 0.6em 0 0.2em; border-bottom: 1px solid var(--color-border-light-tertiary, #8884); }
-.pnca-turn-start .form-group label small { opacity: 0.7; font-style: italic; }
+.pnca-turn-start h4 { margin: 0.6em 0 0.2em; border-bottom: 1px solid var(--nga-line, #c9b994); }
+.pnca-turn-start .form-group label small { font-size: 0.85em; opacity: 0.85; font-style: italic; }
 .pnca-note { margin-top: 0.3em; font-size: 0.9em; }
 button.use-action.pnca-overflow-warning { box-shadow: 0 0 0 2px var(--color-level-warning, #d98c1e) inset; }
 

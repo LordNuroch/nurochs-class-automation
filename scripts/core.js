@@ -1201,42 +1201,6 @@ export async function rollSaveQuietly({ token, statistic, dc, item, origin, secr
     };
 }
 
-/** The card's own Saves list (drawn here only when General Automations isn't there to draw it) */
-export function renderStoredSaves(message, html) {
-    if (game.modules.get(ENGINE)?.active) return;
-    const root = html instanceof HTMLElement ? html : html?.[0];
-    const saves = storedSaves(message);
-    const ids = Object.keys(saves).filter((id) => saves[id]?.success);
-    if (!root || !ids.length) return;
-    const scene = game.scenes?.get?.(message.speaker?.scene) ?? canvas?.scene;
-    const nameOf = (id, data) => {
-        try {
-            const tok = data?.token ? fromUuidSync(data.token) : null;
-            if (tok?.name) return tok.name;
-        } catch {
-            /* not on this client */
-        }
-        return scene?.tokens?.get?.(id)?.name ?? "?";
-    };
-    const rows = ids.map((id) => {
-        const d = saves[id];
-        const hidden = d.private && !game.user.isGM;
-        const stat = game.i18n.localize(CONFIG.PF2E?.saves?.[d.statistic] ?? d.statistic ?? "");
-        const result = hidden ? "?" : degreeLabel(d.success);
-        const roll = hidden ? "" : ` <span class="pnca-save-roll">${Number(d.value) || ""}</span>`;
-        return `<li class="pnca-save ${hidden ? "" : `pnca-degree-${d.success}`}"><span>${esc(nameOf(id, d))}</span><span class="pnca-save-stat">${esc(stat)}</span><span class="pnca-save-result">${esc(result)}${roll}</span></li>`;
-    });
-    for (const uuid of message.flags?.[MOD]?.targets ?? message.flags?.[ENGINE]?.targets ?? message.flags?.[SPELL_MOD]?.targets ?? []) {
-        const tok = resolveTokens([uuid])[0];
-        if (!tok || saves[tok.id]) continue;
-        rows.push(`<li class="pnca-save pnca-save-waiting"><span>${esc(tok.name)}</span><span></span><span class="pnca-save-result">${esc(t("Saves.Waiting"))}</span></li>`);
-    }
-    const section = document.createElement("section");
-    section.className = "pnca-saves";
-    section.innerHTML = `<header>${esc(t("Saves.Title"))}</header><ul>${rows.join("")}</ul>`;
-    (root.querySelector(".message-content") ?? root).append(section);
-}
-
 /* -------------------------------------------- */
 /*  When a result changes: undo, then redo       */
 /* -------------------------------------------- */

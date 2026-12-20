@@ -241,7 +241,6 @@ Hooks.once("ready", () => {
         if (on()) KinExtra.onRegionDeleted(region);
     });
     Hooks.on("renderChatMessageHTML", (message, html) => {
-        if (on()) Core.renderStoredSaves(message, html);
     });
     Hooks.on("renderCharacterSheetPF2e", (sheet, html) => {
         if (!on()) return;
