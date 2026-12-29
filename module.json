@@ -1,57 +1,57 @@
 {
-    "id": "pf2e-nuroch-class-automation",
-    "title": "PF2e Nuroch's Class Automation",
-    "description": "Class automation for PF2e. Kineticist: Elemental Blast damage and critical blast junctions, impulse saves, damage and conditions, impulse attacks, impulse junctions, overflow, stances and aura stances. Necromancer: thralls (Create Thrall and other thrall spells, Grim Fascination art, Blood and Flesh, difficult terrain and pushing), grave spells that use a thrall, destroy-a-thrall feats, Focus Point feats and more. Other classes: sorcerer blood magic, Aura of Courage, Rage, Shared Prey, Invented Vulnerability, Monster Hunter, sanguimancy feats and more. Class reactions are run by PF2e Nuroch's Reaction Prompter.",
-    "version": "1.10.1",
-    "authors": [
-        {
-            "name": "Custom module"
+  "id": "pf2e-nuroch-class-automation",
+  "title": "PF2e Nuroch's Class Automation",
+  "description": "Class automation for PF2e. Kineticist: Elemental Blast damage and critical blast junctions, impulse saves, damage and conditions, impulse attacks, impulse junctions, overflow, stances and aura stances. Necromancer: thralls (Create Thrall and other thrall spells, Grim Fascination art, Blood and Flesh, difficult terrain and pushing), grave spells that use a thrall, destroy-a-thrall feats, Focus Point feats and more. Commander: squadmates, tactics (each squadmate asked what they do, Drilled Reactions, saves, conditions, damage and healing), the banner and Plant Banner, banner feats and Strike feats. Fighter: Strike feat riders, Double Slice and the other multi-Strike feats, Bravery, Resounding Bravery, Combat Flexibility. Other classes: sorcerer blood magic, Aura of Courage, Rage, Shared Prey, Invented Vulnerability, Monster Hunter, sanguimancy feats and more. Class reactions are run by PF2e Nuroch's Reaction Prompter.",
+  "version": "1.15.0",
+  "authors": [
+    {
+      "name": "Custom module"
+    }
+  ],
+  "compatibility": {
+    "minimum": "13.341",
+    "verified": "14.365"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "pf2e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "7.0.0"
         }
+      }
     ],
-    "compatibility": {
-        "minimum": "13.341",
-        "verified": "14.365"
-    },
-    "relationships": {
-        "systems": [
-            {
-                "id": "pf2e",
-                "type": "system",
-                "compatibility": {
-                    "minimum": "7.0.0"
-                }
-            }
-        ],
-        "requires": [
-            {
-                "id": "lib-wrapper",
-                "type": "module"
-            },
-            {
-                "id": "nurochs-general-automations",
-                "type": "module",
-                "reason": "Runs the shared save, target and area engine and puts self-effects on when an action is used."
-            }
-        ],
-        "recommends": [
-            {
-                "id": "pf2e-shield-block-prompt",
-                "type": "module",
-                "reason": "PF2e Nuroch's Reaction Prompter runs the Kineticist and Necromancer reactions (Deflecting Wave, Inevitable Return, Bone Burst and the rest)."
-            }
-        ]
-    },
-    "esmodules": [
-        "scripts/main.js"
+    "requires": [
+      {
+        "id": "lib-wrapper",
+        "type": "module"
+      },
+      {
+        "id": "nurochs-general-automations",
+        "type": "module",
+        "reason": "Runs the shared save, target and area engine and puts self-effects on when an action is used."
+      }
     ],
-    "styles": [
-        "styles/module.css"
-    ],
-    "languages": [
-        {
-            "lang": "en",
-            "name": "English",
-            "path": "lang/en.json"
-        }
+    "recommends": [
+      {
+        "id": "pf2e-shield-block-prompt",
+        "type": "module",
+        "reason": "PF2e Nuroch's Reaction Prompter runs the Kineticist and Necromancer reactions (Deflecting Wave, Inevitable Return, Bone Burst and the rest)."
+      }
     ]
+  },
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/module.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ]
 }

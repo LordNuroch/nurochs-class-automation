@@ -345,6 +345,242 @@ These areas need Nuroch's General Automations for aiming and are removed when th
 
 Setting: **Necromancer: thralls** (on).
 
+## Commander (1.11.0)
+
+**Squadmates.** After Rest for the Night, the commander's player picks their squadmates (2 + Intelligence modifier),
+the Commander's Companion if they have that feat, and whether the banner rides on the companion. The **Squad** button
+in the sheet's header opens the same picker at any time. The commander always counts as a squadmate.
+
+**The banner.** Its aura is worked out from where the banner is: on the commander, on the companion (Battle-Tested
+Companion +10 feet, Peerless Mascot Companion 60 feet), or planted (a burst 10 feet larger, from where it was planted).
+Glorious Banner makes it 60 feet (80 planted). Pausing the banner's toggle on the sheet turns it off. The Will bonus
+itself is still the system's aura, which stays on the commander.
+
+- **Plant Banner:** allies in the burst get the system's Plant Banner effect (its temporary Hit Points renew at the
+  start of their turns). Starting a turn outside the burst takes it off. Using Plant Banner again picks the banner up
+  and takes the effects off. With **Claim the Field**, you click where the banner lands.
+- **Lost banner:** `game.modules.get("pf2e-nuroch-class-automation").api.commander.bannerLost(actor)` (a macro) makes
+  everyone it was helping Frightened 1 and turns the banner off.
+
+**Tactics.** When the commander uses a tactic:
+
+1. They tick which squadmates to signal. Only those in the banner's aura can be ticked when the tactic says so, and no
+   more than it allows. They also tick who gets the **Drilled Reactions** extra reaction: 1, 2 with Drilled Reflexes,
+   or 4 with Practiced Reflexes, once per round. The dialog notes anyone who has already used their reaction this
+   round. Their current target is the designated enemy.
+2. Each signalled squadmate's player is asked what they do, with what the tactic allows: "Strike: Longsword" (rolled
+   at the designated enemy), Raise a Shield, Trip, Shove, Seek, Hide, or "Done: Stride" for movement they make
+   themselves. A reaction is spent through Reaction Prompter unless it's the extra one. NPC squadmates, and players
+   who aren't logged in, are asked on the GM's screen.
+3. The tactic's card shows the squad: each squadmate's answer, "Waiting…", or "Didn't respond". The GM can **Stop
+   waiting**.
+4. Then what the tactic does:
+   - **Effects:** Mountaineering and Naval Training on everyone signalled; Pincer Attack's off-guard (to melee attacks
+     from those who answered and the commander); Piranha Assault's mark; Wait For It's bonus; The Bigger They Are's
+     bonus for each helper.
+   - **Saves against the class DC**, on the tactic's card with General Automations' save list (players roll their own):
+     - Found for you: End It! and Roaring Charge (enemies within 10 feet of a squadmate after moving), Tactical Takedown
+       (the enemy both squadmates end next to), Demoralizing Charge and Sanguine Revitalization (each enemy a Strike
+       hit, with the penalty for the number of Strikes).
+     - With the card's **Ask for saves** button (the commander targets who saves): Buckle-Cut Blitz, Stupefying Raid,
+       Cry Havoc!, Mirrored Wall (with the penalty for each extra shield), Executioner's Volley, Bloody Guillotine.
+   - **Results:** the conditions for each result; Cry Havoc's damage (2d6 bludgeoning and 2d6 sonic, plus as much for
+     every squadmate who answered) by the basic save; Sanguine Revitalization's bleed and its 10d6 healing for the squad
+     within 20 feet; Valkyrie's Charge's 80 Hit Points before the charge.
+   - **Executioner's Volley:** the squad's Strikes aren't applied automatically, so their damage can be combined for
+     resistances and weaknesses on the damage rows.
+
+A tactic from a newer book that this module doesn't know yet still signals the squad: who and what they can do are
+read from its text.
+
+**Banner feats.** Defiant Banner and Pennant of Victory (their effects on everyone in the aura), Rallying Banner
+(healing for allies in the aura, halved outside combat), Quickening Banner (quickened for 1 round), Banner's
+Inspiration (frightened reduced by 1, 10-minute immunity), Banner Twirl (concealment from ranged attacks for you and
+adjacent allies), Confusing Commands (enemies in the aura save on the card; confused for 1 or 2 rounds).
+
+**Strike feats.** Set-Up Strike, Guiding Shot and Unsteadying Strike: when the commander's next Strike hits, the effect
+goes on. Set-Up Strike's off-guard and Guiding Shot's bonus (+2 on a critical hit) go on every ally, marked on the
+target, and come off everyone once the first ally attacks it. Targeting Strike and Fortunate Blow are added when you
+have them. **Shielded Recovery:** Battle Medicine while holding a shield gives the patient the AC and Reflex bonus.
+
+**Reactions.** Defensive Swap and Standard-Bearer's Sacrifice are in Reaction Prompter.
+
+**Prepared tactics (1.14.0).** After the squad at daily preparations, and from a **Tactics** button on the sheet, the
+commander ticks the tactics they prepare: 3, then 4, 5 and 6 with Expert, Master and Legendary Tactician. With
+Insta-Ballista, they also tick its crew. Using a tactic that isn't prepared asks "Use it anyway?" first.
+
+**When the commander rolls initiative (1.14.0).**
+
+- **Rapid Assessment:** pick a creature you can see (and a skill, or your best one that identifies it); Recall
+  Knowledge is rolled through the system's action.
+- **Adaptive Stratagem:** swap one prepared expert, mobility or offensive tactic for another in your folio.
+
+**More tactics (1.14.0).**
+
+- **Insta-Ballista:** only the prepared crew is signalled. Once they've answered, the commander fires: Dexterity +
+  martial proficiency, +1 item bonus per assisting squadmate (up to +4), against the target's AC. A hit deals 10d12
+  piercing (doubled on a critical hit), applied for you. A note says if the target is more than 200 feet away; the
+  10-foot formation is left to the table.
+- **Seek and Destroy:** each squadmate Seeks, then is asked for their reaction (Point Out, Stride or Strike). After a
+  successful Seek, the GM ticks which enemies they found; the squadmate's next Strike against one of them before the
+  end of the commander's next turn deals precision damage equal to half the commander's level.
+- **Protective Screen:** the squadmate the Stride ends next to is screened (the mover's player picks when there are
+  several). With Reaction Prompter, their spells and ranged attacks trigger no reactions until the end of their next
+  turn, or until they're no longer adjacent.
+- **For Talmandor! For Freedom!:** the commander picks one effect on each creature in the aura (mental effects, or
+  clumsy, controlled, fleeing, frightened, grabbed, immobilized, paralyzed, restrained, slowed, stunned). The GM checks
+  each one's counteract rank and DC (filled in from its source where possible), the commander rolls Warfare Lore, and
+  the counteracted effects end (with the effect that granted them).
+- **Passage of Lines:** each signalled squadmate gets **Swap with …** buttons for adjacent allies, and the two tokens
+  swap places. Whether a larger creature fits is left to the table.
+- **Bloody Guillotine:** when it kills a creature, enemies who can see it (walls blocking sight are checked; the GM
+  can untick anyone) save against the class DC on a card: sickened 1 for 1 round, or sickened 2 on a critical failure.
+
+**Left to the table:** Alley-Oop's toss and catch, and Insta-Ballista's formation.
+
+Settings: **Commander: squadmates**, **tactics**, **choose who to signal**, **banner**, **Strike feats**, **prepared tactics**,
+**Adaptive Stratagem**, **Rapid Assessment**, **Insta-Ballista**, **Seek and Destroy**, **Protective Screen**, **For
+Talmandor! For Freedom!**, **Passage of Lines**, **Bloody Guillotine witnesses** (all on).
+
+## Fighter (1.12.0)
+
+**Strike feats.** Use the feat from the sheet (its card is posted), then make the Strike. That Strike gets what the
+feat says:
+
+- **Conditions:** Snagging Strike and Combat Grab (off-guard, grabbed), Brutish Shove, Dragging Strike, Sleek
+  Reposition and Disarming Twist (off-guard on a hit or a miss, as each says), Debilitating Shot (slowed 1 until the end
+  of the target's next turn), Shatter Defenses (off-guard until the target's frightened ends), Felling Strike (on a
+  critical hit, it can't leave the ground).
+- **Dazing Blow:** on a hit, the target saves against your class DC on the feat's card and is stunned 1, 2 or 3.
+- **Failure damage:** Certain Strike (the damage without dice), Brutal Finish (a weapon die, two at 18th level) and
+  Advantageous Assault (the number of dice, +2 in two hands).
+- **Overwhelming Blow:** a hit becomes a critical hit, and you're stunned 1 and off-guard until your next turn.
+- **Parting Shot and Flinging Charge:** the target is off-guard for that Strike (Parting Shot) or your next melee attack
+  this turn (Flinging Charge).
+- **Assisting Shot:** +1 (+2 on a critical hit) for the first ally to attack the target before your next turn.
+- **Moving the target:** Brutish Shove (5 or 10 feet, more with Flinging Shove, larger creatures with Powerful Shove),
+  Dragging Strike, Sleek Reposition, Positioning Assault and Guiding Finish ask first and say how far. You move the token.
+  Slam Down rolls the Trip; with Crashing Slam it's a critical success with its damage, no roll needed. Disarming Twist's
+  success gives the −2 penalty, and a critical success says the item drops.
+
+**Two- and three-Strike feats.** After the first Strike, a prompt offers the next one with each weapon it can use:
+the other weapon for Double Slice and Two-Weapon Flurry, the same one for Double Shot, Rebounding Toss and Quick
+Reversal. It uses the multiple attack penalty you picked for the first Strike (Two-Weapon Flurry goes up one step), and
+turns on the feat's own option (Double Slice's −2 for a non-agile weapon, Double Shot's −2). With Triple Shot, a third
+shot is offered. **Double Slice**'s damage isn't rolled per Strike. When both Strikes are made, the hits are rolled as
+one damage roll and applied once. Precision damage is counted for each hit; take one off by hand if both hit.
+
+**Every other Strike feat.** Sudden Charge, Dashing Strike, Lunge, Sudden Leap, Halyard Strike, Dual-Handed Assault,
+United Assault, Incredible Aim, Vicious Swing, Barreling Charge and Sever Space roll and apply as usual. Where the
+system models the feat as a toggle on the sheet (Vicious Swing's extra dice, Lunge's reach, Incredible Aim's bonus,
+Overwhelming Blow's deadly d12, Dazing Blow's and Brutal Finish's extra dice), it's switched on when the feat's card is
+posted and off after that Strike's damage. Intimidating Strike (frightened 1, 2 on a critical hit), Everstand Strike
+(your shield is raised on a hit), Combat Assessment and Knock Sense (a reminder), Incredible Ricochet (no concealed flat
+check).
+
+**Several targets.** Whirlwind Strike (each enemy in your reach) and Impossible Volley (the creatures you targeted):
+pick the weapon and your current penalty once, and a Strike is made against each in turn. Swipe compares the one attack
+roll to a second enemy next to the first. Impossible Volley and Swipe roll damage once and apply it to every hit,
+doubled on a critical hit. Haft Beatdown offers its four Strikes (the first two at your penalty, the last two two steps
+higher). With Triple Shot, Double Shot asks first: two shots at −2 or three at −4.
+
+**Determination:** pick a condition to end, or a spell effect to counteract (your Will save is rolled as the
+counteract check). **Dazzling Display:** Demoralize is rolled against each enemy within 30 feet in turn, and they
+become immune for a minute.
+
+**Passives.** Bravery (frightened is 1 lower whenever you gain it), Resounding Bravery (its effect after a critical
+success on a Will save against an enemy, doubled against fear), Disorienting Opening (an attack outside your turn that
+hits leaves the target off-guard). **Combat Flexibility:** after Rest for the Night you pick today's fighter feats (two
+with Improved Flexibility, three with Ultimate Flexibility). Yesterday's are replaced, and prerequisites aren't checked.
+
+**Left to the table:** the multiple attack penalty, your own movement (Dashing Strike, Sudden Charge, Sever Space),
+Revealing Stab's lodged weapon, Cannonball Fall (its save needs the fall's height), Barreling Charge's Athletics
+against each creature you move through, Boundless Reprisals, and the stances' own rules (the system's stance effects
+still go on).
+Fighter reactions are prompted by Reaction Prompter like any other reaction.
+
+Settings: **Fighter: Strike feats**, **two- and three-Strike feats**, **passives**, **Combat Flexibility** (all on).
+
+## Bard (1.15.0)
+
+**Composition follow-ups.** A spellshape counts when it's toggled on the spellcasting entry, or its card was posted
+just before the composition.
+
+- **Courageous Advance, Courageous Assault, Courageous Onslaught:** after Courageous Anthem, the bard picks one ally
+  the anthem reached (anyone whose reaction is used is marked). That ally's player is asked to Stride (they move the
+  token), make a melee Strike with the weapon they pick, or both; their reaction is spent.
+- **Shared Assault:** when that Strike is a critical hit, the bard picks a second ally for a melee Strike (no third).
+- **Defensive Coordination:** after Rallying Anthem, the bard Raises a Shield (if they have one) and an ally is asked to.
+- **Vigorous Anthem:** the bard and everyone the anthem reached get its temporary Hit Points (3 + Charisma, 1 minute).
+- **Directed Audience, In Tune, Chorus Companion:** before an emanation composition is placed, the bard picks its
+  shape (the emanation, or the cone 10 feet larger, up to twice the size) and where it spreads from (themselves, a
+  willing ally within 60 feet, or their animal companion within 30 feet). General Automations then places it there.
+- **Call and Response:** the bard picks the ally; a card gives that ally a **Respond (1 action)** button that adds
+  1 round to the composition for everyone it affects. Only one response counts.
+- **Triumphant Inspiration:** after a melee critical hit, the bard is offered their 1-action composition cantrips to
+  cast as a free action.
+- **Effortless Concentration:** at the start of the bard's turn, they pick one spell they're Sustaining; it counts as
+  Sustained this turn (General Automations' end-of-turn reminder knows).
+- **Harmonize:** nothing here ends a composition when another is cast, so there's nothing to change.
+
+**Muses and daily choices (after Rest for the Night).**
+
+- **Esoteric Polymath:** pick a spell from the book of occult spells (your repertoire, plus spells dropped onto the
+  dialog to add them to the book). One in the repertoire is a signature spell for the day; one that isn't is added to
+  the repertoire until the next preparations. **Eclectic Polymath** asks whether to keep an added spell by losing
+  another of its rank.
+- **Versatile Signature:** swap one signature spell for another of the same rank.
+- **Masquerade of Seasons Stance:** pick the season (water, fire, void or cold); the stance gives resistance 5 to it
+  (half your level from 12th). Entering it again changes the season.
+- **Inspirational Focus:** Refocus refills the whole focus pool (General Automations' Take 10 minutes does too).
+
+**Other feats.**
+
+- **Bestial Snarling:** pick Performance or Nature; one roll against the Will DC of each enemy next to you or your
+  animal minions. Frightened 1 (2 for animals), then 10 minutes' immunity.
+- **Combat Reading:** pick an enemy you can see. The GM rolls the secret Occultism check against the higher of its
+  Deception and Stealth DCs and gets a GM-only note: the result, how much to tell, and the facts to choose from
+  (highest weakness, lowest save, an immunity, highest resistance). A day's immunity.
+- **Infectious Joke:** target a creature; it saves on a card against your Performance DC. Success: laughing, no
+  reactions (Reaction Prompter doesn't offer it any); failure: also slowed 1; critical failure: also prone; critical
+  success ends it for everyone. A **Sustain: another save** button on the card asks a new target (up to a minute).
+- **Misdirecting Composition:** after the Feint succeeds, pick an ally within reach of the target; the target is
+  off-guard to that ally's next melee attack.
+- **Helt's Spelldance:** one Performance check against every observer's Perception DC. Those you beat don't react to
+  your Strides this turn (Reaction Prompter), those you critically beat take its –1 to saves, then 10 minutes' immunity.
+- **True Hypercognition:** up to five Recall Knowledge checks in a row (a creature and a skill each).
+- **Martial Performance** (since 1.10.0): your Strike extends Courageous Anthem.
+
+**Reactions** are in Reaction Prompter (its **Bard reactions** setting): Counter Performance, Double Take, Emotional Push,
+Inspiring Resilience, Educate Allies, Pirouette, Accompany, Loremaster's Etude, Just a Flesh Wound, Reverberate,
+Resounding Finale, All in My Head, Ode to Ouroboros, Ringmaster's Introduction, and Reflexive Courage with the others.
+**Composition spells** (Dirge of Doom, Allegro, Fatal Aria and the rest) are in Spell Automation.
+
+**Left to the table:** Pack Performance (nothing tells when a spell is disrupted), Studious Capacity, Annotate
+Composition, Earworm, Musical Summons, Head of the Night Parade, and narrative feats (Ears of the Forest, Shared Sight,
+Unusual Composition). Passive feats the system already handles (Well-Versed, Discordant Voice, Eternal Composition,
+Assured Knowledge, Know-It-All, spellshapes like Melodious Spell) are left to it.
+
+Settings: **Bard: composition follow-ups**, **composition areas**, **Call and Response**, **Triumphant Inspiration**,
+**Effortless Concentration**, **daily choices**, **Masquerade of Seasons Stance**, **Inspirational Focus**, **other
+feats** (all on).
+
+## Turning a class off (1.13.0)
+
+Each class has its own setting, **Class: <name>** (all on): Kineticist, Necromancer, Commander, Fighter, Bard, and the
+classes with some features automated (Barbarian, Champion, Inventor, Investigator, Monk, Ranger, Sorcerer for
+blood magic, Swashbuckler). Switching one off reloads the world. That class is then treated like one that isn't
+automated yet: nothing here acts on its abilities, General Automations leaves them alone (no reading their text, no
+automatic Strikes), and Reaction Prompter doesn't prompt its class reactions. Devoted Guardian stays on while either
+the champion or the fighter is on; ancestry and archetype features (Agonizing Rebuke, Transfusion, Blood Shield) have
+no switch.
+
+## Which class abilities are automated
+
+This module tells General Automations which class abilities it automates: every kineticist and necromancer ability,
+the commander and fighter abilities above, and the class features listed below. General Automations leaves every other class ability alone (it doesn't guess
+from the text, and it doesn't roll or apply the Strikes those abilities make), until it's added here.
+
 ## Other classes (1.10.0)
 
 These run through General Automations' rule engine, so each is listed in its rule editor (under "Built-in rules") and

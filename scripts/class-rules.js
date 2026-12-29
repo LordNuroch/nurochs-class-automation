@@ -213,7 +213,25 @@ async function sharePrey(actor, token, ally, untilTheirTurn = false) {
     await target.createEmbeddedDocuments("Item", [source]).catch((err) => warn("Shared Prey", err));
 }
 
-export function register() {
+/** Which class each rule belongs to (its "Class:" switch); none: always on (ancestry and archetype feats) */
+const RULE_CLASS = {
+    "aura-of-courage": ["champion"], "rage": ["barbarian"], "devoted-guardian": ["champion", "fighter"], "monster-hunter": ["ranger"],
+    "known-weaknesses": ["investigator"], "panache-finisher": ["swashbuckler"], "martial-performance": ["bard"], "shared-prey": ["ranger"],
+    "wardens-boon": ["ranger"], "invented-vulnerability": ["inventor"], "fuse-stance": ["monk"],
+};
+const classesOf = (slug) => Object.entries(RULE_CLASS).find(([prefix]) => slug === prefix || slug.startsWith(`${prefix}-`))?.[1] ?? null;
+const allowed = (slug, classOn) => {
+    const list = classesOf(slug);
+    return !list || !classOn || list.some((c) => classOn(c));
+};
+
+/** The feature slugs General Automations should treat as automated, for the classes switched on */
+export function activeSlugs(classOn) {
+    const slugs = ["aura-of-courage", "devoted-guardian", "rage", "agonizing-rebuke", "monster-hunter", "known-weaknesses", "shared-prey", "wardens-boon", "martial-performance", "invented-vulnerability", "transfusion", "blood-shield", "fuse-stance"];
+    return slugs.filter((slug) => allowed(slug, classOn));
+}
+
+export function register(classOn = null) {
     const api = gen();
-    api?.rules?.register?.(MOD, RULES);
+    api?.rules?.register?.(MOD, RULES.filter((rule) => allowed(rule.slug, classOn)));
 }

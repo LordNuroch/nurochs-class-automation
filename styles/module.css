@@ -34,3 +34,34 @@ button.use-action.pnca-overflow-warning { box-shadow: 0 0 0 2px var(--color-leve
 .pnca-thrall-dialog .pnca-thrall input[type="number"] {
     width: 4em;
 }
+
+/* ---------- Commander ---------- */
+.pnca-squad .pnca-checks { display: flex; flex-direction: column; gap: 0.25em; margin: 0.4em 0; max-height: 18em; overflow-y: auto; }
+.pnca-check { display: flex; align-items: center; gap: 0.5em; }
+.pnca-check img, .pnca-signal img { width: 28px; height: 28px; border-radius: 50%; border: none; object-fit: cover; }
+.pnca-signal { list-style: none; margin: 0.4em 0; padding: 0; border: 1px solid var(--nga-line, #c9b994); border-radius: 4px; }
+.pnca-signal-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto; align-items: center; gap: 0 0.5em; padding: 0.4em 0.5em; background: var(--nga-row-a, #efe6d2); color: var(--nga-ink, #1f1b16); }
+.pnca-signal-row:nth-child(even) { background: var(--nga-row-b, #e2d5b8); }
+.pnca-signal-row + .pnca-signal-row { border-top: 1px solid var(--nga-line, #c9b994); }
+.pnca-signal-name { color: var(--nga-ink, #1f1b16); display: flex; flex-direction: column; overflow-wrap: break-word; line-height: 1.2; }
+.pnca-signal-name .nga-muted { color: var(--nga-muted, #5e5546); font-size: 0.85em; }
+.pnca-signal .pnca-signal-row .pnca-signal-box { display: flex; align-items: center; gap: 0.25em; font-size: 0.85em; white-space: nowrap; color: var(--nga-ink, #1f1b16); }
+.pnca-signal .pnca-signal-row.pnca-out .pnca-signal-box { color: var(--nga-muted, #5e5546); }
+.pnca-signal-row.pnca-out .pnca-signal-name > :first-child { color: var(--nga-muted, #5e5546); }
+.nga-chip.pnca-chip-extra { background: var(--nga-accent-soft, #f3e3c3); color: var(--nga-accent, #7a4b12); border-color: var(--nga-accent, #7a4b12); }
+
+/* ---------- Commander: prepared tactics, counteract ranks and DCs ---------- */
+.pnca-squad .pnca-sub { margin: 0.6em 0 0.2em; }
+.pnca-ct { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35em; }
+.pnca-ct-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 0.8em; }
+.pnca-ct-name { flex: 1 1 100%; font-weight: 600; }
+.pnca-ct-row label { display: flex; align-items: center; gap: 0.3em; font-size: 0.9em; }
+.pnca-ct-row input[type="number"] { width: 4em; }
+/* A squadmate's choices stack, so long names stay readable */
+.pnca-prompt .form-footer { flex-direction: column; align-items: stretch; }
+.pnca-prompt .form-footer button { width: 100%; }
+
+/* ---------- Bard: Call and Response, Infectious Joke, Esoteric Polymath ---------- */
+.pnca-call-foot, .pnca-joke-foot { display: flex; align-items: center; gap: 0.5em; flex-wrap: wrap; margin-top: 0.3em; }
+.pnca-call-foot .nga-save-button, .pnca-joke-foot .nga-save-button { width: auto; padding: 0 0.6em; }
+.pnca-drop { margin-top: 0.5em; padding: 0.8em; border: 1px dashed var(--color-border-light-2, #999); border-radius: 4px; text-align: center; font-size: 0.9em; }

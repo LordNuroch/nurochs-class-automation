@@ -14,8 +14,28 @@ import * as Grave from "./grave.js";
 import * as GraveMore from "./grave-more.js";
 import * as ClassRules from "./class-rules.js";
 import * as BloodMagic from "./blood-magic.js";
+import * as Commander from "./commander.js";
+import * as CommanderMore from "./commander-more.js";
+import * as Fighter from "./fighter.js";
+import * as Bard from "./bard.js";
 
-const CLASSES = [Kineticist, Necromancer, Grave, GraveMore];
+const CLASSES = [Kineticist, Necromancer, Grave, GraveMore, Commander, Fighter, Bard];
+/** Which class each part of this module belongs to (its "Class:" switch in the settings) */
+const CLASS_OF = new Map([[Kineticist, "kineticist"], [Necromancer, "necromancer"], [Grave, "necromancer"], [GraveMore, "necromancer"], [Commander, "commander"], [Fighter, "fighter"], [Bard, "bard"]]);
+/** Every class with a switch: the fully automated ones, then those with some class features automated */
+export const CLASS_SWITCHES = ["kineticist", "necromancer", "commander", "fighter", "bard", "barbarian", "champion", "inventor", "investigator", "monk", "ranger", "sorcerer", "swashbuckler"];
+const switchKey = (cls) => `class${cls[0].toUpperCase()}${cls.slice(1)}`;
+
+/** Is this class's automation switched on? (A class with no switch, or an unknown one, counts as on) */
+export function classOn(cls) {
+    if (!cls) return true;
+    try {
+        return game.settings.get(MOD, switchKey(cls)) !== false;
+    } catch {
+        return true;
+    }
+}
+const activeClasses = () => CLASSES.filter((c) => classOn(CLASS_OF.get(c)));
 
 function registerSettings() {
     const reg = (key, data) =>
@@ -28,12 +48,49 @@ function registerSettings() {
         });
 
     reg("enabled", { type: Boolean, default: true });
+    // One switch per class (a reload applies it everywhere, General Automations and Reaction Prompter included)
+    for (const cls of CLASS_SWITCHES) {
+        game.settings.register(MOD, switchKey(cls), {
+            name: game.i18n.format(`${MOD}.Settings.classSwitch.name`, { name: game.i18n.localize(`${MOD}.Classes.${cls}`) }),
+            hint: game.i18n.format(`${MOD}.Settings.classSwitch.hint`, { name: game.i18n.localize(`${MOD}.Classes.${cls}`) }),
+            scope: "world",
+            config: true,
+            type: Boolean,
+            default: true,
+            requiresReload: true,
+        });
+    }
     reg("useButtons", { type: Boolean, default: true });
     reg("bloodMagic", { type: Boolean, default: true });
     reg("showDoubledRolls", { type: Boolean, default: true });
 
     // Necromancer
     reg("necThralls", { type: Boolean, default: true });
+
+    // Commander
+    reg("cmdSquad", { type: Boolean, default: true });
+    reg("cmdTactics", { type: Boolean, default: true });
+    reg("cmdSignalDialog", { type: Boolean, default: true });
+    reg("cmdBanner", { type: Boolean, default: true });
+    reg("cmdStrikeFeats", { type: Boolean, default: true });
+    reg("cmdPrepared", { type: Boolean, default: true });
+    reg("cmdAdaptive", { type: Boolean, default: true });
+    reg("cmdRapidAssessment", { type: Boolean, default: true });
+    reg("cmdBallista", { type: Boolean, default: true });
+    reg("cmdSeekDestroy", { type: Boolean, default: true });
+    reg("cmdScreen", { type: Boolean, default: true });
+    reg("cmdTalmandor", { type: Boolean, default: true });
+    reg("cmdPassage", { type: Boolean, default: true });
+    reg("cmdGuillotine", { type: Boolean, default: true });
+
+    // Bard
+    for (const key of ["bardFollowUps", "bardAreas", "bardCallResponse", "bardTriumphant", "bardEffortless", "bardDaily", "bardMasquerade", "bardInspirationalFocus", "bardFeats"]) reg(key, { type: Boolean, default: true });
+
+    // Fighter
+    reg("ftrStrikes", { type: Boolean, default: true });
+    reg("ftrMulti", { type: Boolean, default: true });
+    reg("ftrPassives", { type: Boolean, default: true });
+    reg("ftrFlexibility", { type: Boolean, default: true });
 
     // Kineticist
     reg("kinBlastAutoRoll", { type: Boolean, default: true });
@@ -122,6 +179,8 @@ const on = () => {
 function buildApi() {
     return {
         enabled: () => on(),
+        /** Is this class's automation switched on? */
+        classOn: (cls) => on() && classOn(cls),
         setting: (key) => {
             try {
                 return game.settings.get(MOD, key);
@@ -170,7 +229,16 @@ function buildApi() {
             rollSave: GraveMore.rollSave,
             heal: GraveMore.heal,
             degreeName: GraveMore.degreeName,
+            // Commander
+            isCommander: Commander.isCommander,
+            squadOf: Commander.squadOf,
+            bannerOf: Commander.bannerOf,
+            inBanner: Commander.inBanner,
+            alliesInBanner: Commander.alliesInBanner,
+            bannerActive: Commander.bannerActive,
         },
+        fighter: { pickFlexibility: Fighter.pickFlexibility },
+        commander: { pickTactics: CommanderMore.pickTactics, pickSquad: Commander.pickSquad, bannerLost: Commander.bannerLost, squadOf: Commander.squadOf, bannerOf: Commander.bannerOf },
         // places to hook in
         afterDamageHandlers: Core.afterDamageHandlers,
         deathHandlers: Necromancer.deathHandlers,
@@ -194,6 +262,14 @@ Hooks.once("init", () => {
 });
 
 /** Abilities this module applies itself: General Automations leaves their result text to it */
+/** Class abilities automated by the rules in class-rules.js */
+
+/** Commander feats whose save and results General Automations reads from their text */
+const COMMANDER_TEXT_SLUGS = ["demand-surrender", "mercenary-reversal", "standard-bearers-sacrifice", "defensive-swap"];
+
+/** The kineticist's among HANDLED (the rest are the necromancer's) */
+const KIN_SLUGS = new Set(["deflecting-wave", "consume-power", "calcifying-sand", "volcanic-escape", "lightning-rod", "spines"]);
+
 const HANDLED = [
     "create-thrall", "bloody-tendrils", "skeletal-lancers", "recurring-nightmare", "conglomerate-of-limbs", "perfected-thrall",
     "living-graveyard", "zombie-horde", "flesh-tsunami", "blossoming-gore", "life-tap", "bony-barrage", "necrotic-bomb", "bone-spear",
@@ -208,12 +284,32 @@ const HANDLED = [
 
 Hooks.once("ready", () => {
     try {
-        ClassRules.register();
+        ClassRules.register(classOn);
     } catch (err) {
         warn("Could not register the class rules", err);
     }
     try {
-        game.modules.get("nurochs-general-automations")?.api?.results?.handled?.(HANDLED);
+        const general = game.modules.get("nurochs-general-automations")?.api;
+        // Only the classes switched on are registered: General Automations leaves a switched-off class alone entirely
+        const nec = classOn("necromancer");
+        const kin = classOn("kineticist");
+        const necHandled = HANDLED.filter((slug) => (KIN_SLUGS.has(slug) ? kin : nec));
+        general?.results?.handled?.([...necHandled, ...(classOn("commander") ? Commander.HANDLED : []), ...(classOn("fighter") ? Fighter.HANDLED : []), ...(classOn("bard") ? Bard.HANDLED : [])]);
+        general?.classes?.automated?.([
+            ...necHandled, ...ClassRules.activeSlugs(classOn), ...(classOn("commander") ? [...Commander.HANDLED, ...COMMANDER_TEXT_SLUGS] : []), ...(classOn("fighter") ? Fighter.HANDLED : []), ...(classOn("bard") ? Bard.HANDLED : []),
+        ]);
+        general?.classes?.automatedClass?.([...(kin ? ["kineticist"] : []), ...(nec ? ["necromancer"] : [])]);
+        // The damage these abilities deal is applied here, so General Automations doesn't apply it again
+        general?.classes?.appliesDamage?.(classOn("commander") ? ["cry-havoc", "rallying-banner", "valkyries-charge", "sanguine-revitalization"] : [], nec ? ["necromancer"] : []);
+        // Impulses: this module applies the damage of save impulses, attack impulses, Elemental Blast and healing; any
+        // other impulse damage (Rouse the Forest's Fury's trees) is left to General Automations' damage rows
+        if (kin)         general?.classes?.appliesDamageIf?.((item, message) => {
+            if (!(item?.system?.traits?.value ?? []).includes("impulse")) return null;
+            const ctx = message?.flags?.pf2e?.context ?? {};
+            const text = String(item.system?.description?.value ?? "");
+            const healing = (message?.rolls?.[0]?.kinds instanceof Set && message.rolls[0].kinds.has("healing")) || /healing/.test(message?.rolls?.[0]?.formula ?? "");
+            return /@Check\[(?:fortitude|reflex|will)/i.test(text) || ctx.sourceType === "attack" || (ctx.options ?? []).includes("action:elemental-blast") || healing;
+        });
     } catch (err) {
         warn("Could not tell General Automations which abilities this module handles", err);
     }
@@ -241,6 +337,32 @@ Hooks.once("ready", () => {
         if (on()) KinExtra.onRegionDeleted(region);
     });
     Hooks.on("renderChatMessageHTML", (message, html) => {
+        if (!on()) return;
+        try {
+            Commander.renderTactic(message, html);
+        } catch (err) {
+            warn("Tactic card", err);
+        }
+        try {
+            if (classOn("bard")) Bard.renderCard(message, html);
+        } catch (err) {
+            warn("Bard card", err);
+        }
+    });
+    // Commander: the squad picker on the sheet, and at daily preparations
+    Hooks.on("getActorSheetHeaderButtons", (sheet, buttons) => (on() ? Commander.headerButtons(sheet, buttons) : undefined));
+    Hooks.on("getHeaderControlsActorSheetV2", (app, controls) => (on() ? Commander.headerControls(app, controls) : undefined));
+    Hooks.on("pf2e.restForTheNight", (actor) => {
+        if (!on()) return;
+        Commander.onRest(actor).catch((err) => warn("Squad", err));
+        Fighter.onRest(actor).catch((err) => warn("Combat Flexibility", err));
+        if (classOn("bard")) Bard.onRest(actor).catch((err) => warn("Bard daily preparations", err));
+    });
+    // Fighter: Bravery lowers frightened as it's gained; Shatter Defenses' off-guard ends with frightened
+    Hooks.on("preCreateItem", (item, data) => (on() ? Fighter.onPreCreateItem(item, data) : undefined));
+    Hooks.on("preUpdateItem", (item, changes) => (on() ? Fighter.onPreUpdateItem(item, changes) : undefined));
+    Hooks.on("deleteItem", (item) => {
+        if (on()) Fighter.onDeleteItem(item).catch((err) => warn("Shatter Defenses", err));
     });
     Hooks.on("renderCharacterSheetPF2e", (sheet, html) => {
         if (!on()) return;
@@ -288,11 +410,11 @@ Hooks.once("ready", () => {
 
     Hooks.on("preCreateChatMessage", (message, _data, _options, userId) => {
         if (!on()) return;
-        for (const c of CLASSES) c.onPreCreate?.(message, userId);
+        for (const c of activeClasses()) c.onPreCreate?.(message, userId);
     });
 
     Hooks.on("createChatMessage", async (message, _options, userId) => {
-        if (userId === game.user.id && setting("enabled") !== false) BloodMagic.onCast(message).catch((err) => warn("Blood magic", err));
+        if (userId === game.user.id && setting("enabled") !== false && classOn("sorcerer")) BloodMagic.onCast(message).catch((err) => warn("Blood magic", err));
         if (!on()) return;
         if (userId === game.user.id) {
             // General Automations puts the card's self-effect on; follow-ups (Channel Elements) wait for it
@@ -300,7 +422,7 @@ Hooks.once("ready", () => {
             const effect = selfEffectFor ? await Promise.resolve(selfEffectFor(message)).catch((err) => warn("Self-effect", err)) : null;
             if (effect) message._pncaSelfEffect = effect;
         }
-        for (const c of CLASSES) {
+        for (const c of activeClasses()) {
             if (userId === game.user.id) await c.onCreateMine?.(message);
             if (isActiveGM()) await c.onCreateGM?.(message);
         }
@@ -308,12 +430,12 @@ Hooks.once("ready", () => {
 
     Hooks.on("updateChatMessage", async (message, changes) => {
         if (!on() || !isActiveGM()) return;
-        for (const c of CLASSES) await c.onUpdateGM?.(message, changes);
+        for (const c of activeClasses()) await c.onUpdateGM?.(message, changes);
     });
 
     Hooks.on("createItem", async (item) => {
         if (!on()) return;
-        for (const c of CLASSES) await c.onConditionAdded?.(item);
+        for (const c of activeClasses()) await c.onConditionAdded?.(item);
     });
 
     Hooks.on("deleteItem", async (item, options, userId) => {
@@ -323,7 +445,7 @@ Hooks.once("ready", () => {
         await KinExtra.onArmorEffectDeleted(item, options, userId);
         await More.onMantleEnded(item, userId).catch((err) => warn(err));
         await More.onDrowningMistEnded(item).catch((err) => warn(err));
-        for (const c of CLASSES) {
+        for (const c of activeClasses()) {
             await c.onAuraRemoved?.(item);
             await c.onConditionRemoved?.(item);
         }
@@ -331,12 +453,12 @@ Hooks.once("ready", () => {
 
     Hooks.on("pf2e.startTurn", async (combatant) => {
         if (!on()) return;
-        for (const c of CLASSES) await c.onStartTurn?.(combatant);
+        for (const c of activeClasses()) await c.onStartTurn?.(combatant);
     });
 
     Hooks.on("pf2e.endTurn", async (combatant) => {
         if (!on()) return;
-        for (const c of CLASSES) await c.onEndTurn?.(combatant);
+        for (const c of activeClasses()) await c.onEndTurn?.(combatant);
     });
 
     // Necromancer: thralls at 0 HP, destroyed thralls, a thrall's space, Flesh terrain running out
@@ -357,6 +479,6 @@ Hooks.once("ready", () => {
 
     Hooks.on("createRegion", async (region) => {
         if (!on()) return;
-        for (const c of CLASSES) await c.onRegionCreated?.(region);
+        for (const c of activeClasses()) await c.onRegionCreated?.(region);
     });
 });

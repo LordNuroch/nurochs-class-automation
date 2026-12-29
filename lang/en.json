@@ -198,6 +198,118 @@
             "bloodMagic": {
                 "name": "Sorcerer: blood magic",
                 "hint": "When a sorcerer casts a bloodline spell, they're asked which blood magic option they want, and it's applied to the spell's target or to them."
+            },
+            "cmdSquad": {
+                "name": "Commander: squadmates",
+                "hint": "The commander picks their squadmates after Rest for the Night, or from the Squad button on their sheet. Who carries the banner is set there too. On by default."
+            },
+            "cmdTactics": {
+                "name": "Commander: tactics",
+                "hint": "Signalled squadmates are asked what they do (their reaction is spent), the tactic's effects go on, and its saves, conditions, damage and healing follow on its card. On by default."
+            },
+            "cmdSignalDialog": {
+                "name": "Commander: choose who to signal",
+                "hint": "Before a tactic runs, the commander picks which squadmates in reach to signal and who gets the Drilled Reactions extra reaction. Off: everyone in reach (up to the tactic's limit) is signalled. On by default."
+            },
+            "cmdBanner": {
+                "name": "Commander: banner",
+                "hint": "Plant Banner (temporary Hit Points in the burst), Defiant Banner, Rallying Banner, Quickening Banner, Pennant of Victory, Banner's Inspiration, Banner Twirl, Confusing Commands and Shielded Recovery. On by default."
+            },
+            "cmdStrikeFeats": {
+                "name": "Commander: Strike feats",
+                "hint": "Set-Up Strike, Guiding Shot (with Targeting Strike and Fortunate Blow) and Unsteadying Strike: on a hit, the effect goes on, and the first ally to attack the target uses it. On by default."
+            },
+            "ftrStrikes": {
+                "name": "Fighter: Strike feats",
+                "hint": "After a fighter feat's card, the next Strike gets what the feat says on a hit, critical hit or miss (off-guard, grabbed, slowed, Dazing Blow's save, failure damage, Assisting Shot). Shoves and repositions are offered; you move the token. On by default."
+            },
+            "ftrMulti": {
+                "name": "Fighter: two- and three-Strike feats",
+                "hint": "Double Slice, Two-Weapon Flurry, Double Shot, Triple Shot, Rebounding Toss and Quick Reversal: the next Strike is offered with each weapon it can use. Double Slice's hits are combined into one damage roll. On by default."
+            },
+            "ftrPassives": {
+                "name": "Fighter: passives",
+                "hint": "Bravery (frightened 1 lower when gained), Resounding Bravery, Disorienting Opening and Shatter Defenses' lasting off-guard. On by default."
+            },
+            "ftrFlexibility": {
+                "name": "Fighter: Combat Flexibility",
+                "hint": "After Rest for the Night, the fighter's player picks today's feats (two with Improved Flexibility, three with Ultimate Flexibility). On by default."
+            },
+            "classSwitch": {
+                "name": "Class: {name}",
+                "hint": "Automate the {name}. Off: nothing in this module (or General Automations or Reaction Prompter) automates the {name}'s abilities, as for a class that isn't automated yet. Reloads the world. On by default."
+            },
+            "cmdPrepared": {
+                "name": "Commander: prepared tactics",
+                "hint": "After the squad at daily preparations (and from a Tactics button on the sheet), the commander ticks the tactics they prepare, and Insta-Ballista's crew. Using a tactic that isn't prepared asks first. On by default."
+            },
+            "cmdAdaptive": {
+                "name": "Commander: Adaptive Stratagem",
+                "hint": "When the commander rolls initiative, they're offered to swap a prepared expert, mobility or offensive tactic for another in their folio. On by default."
+            },
+            "cmdRapidAssessment": {
+                "name": "Commander: Rapid Assessment",
+                "hint": "When the commander rolls initiative, they pick a creature they can see and Recall Knowledge is rolled against it. On by default."
+            },
+            "cmdBallista": {
+                "name": "Commander: Insta-Ballista",
+                "hint": "Only the prepared crew is signalled, then the commander rolls the ballista's Strike (martial proficiency, +1 item bonus per assisting squadmate, up to +4) and its 10d12 piercing damage is applied. On by default."
+            },
+            "cmdSeekDestroy": {
+                "name": "Commander: Seek and Destroy",
+                "hint": "Squadmates Seek, then pick their reaction. After a successful Seek the GM ticks who they found, and their next Strike against one of them gets precision damage equal to half the commander's level. On by default."
+            },
+            "cmdScreen": {
+                "name": "Commander: Protective Screen",
+                "hint": "The squadmate the Stride ends next to gets the screen: with Reaction Prompter, their spells and ranged attacks trigger no reactions until the end of their next turn or until they're no longer adjacent. On by default."
+            },
+            "cmdTalmandor": {
+                "name": "Commander: For Talmandor! For Freedom!",
+                "hint": "The commander picks one effect on each creature in the aura, the GM checks its rank and DC, Warfare Lore counteracts it, and counteracted effects end. On by default."
+            },
+            "cmdPassage": {
+                "name": "Commander: Passage of Lines",
+                "hint": "Signalled squadmates get \"Swap with …\" buttons for adjacent allies, and the two tokens swap places. On by default."
+            },
+            "cmdGuillotine": {
+                "name": "Commander: Bloody Guillotine witnesses",
+                "hint": "When Bloody Guillotine kills a creature, enemies who can see it (the GM can untick any) save against being sickened on a card. On by default."
+            },
+            "bardFollowUps": {
+                "name": "Bard: composition follow-ups",
+                "hint": "Courageous Advance, Assault and Onslaught (with Shared Assault), Defensive Coordination and Vigorous Anthem: after the anthem, the bard picks an ally it reaches and that ally's player is asked to Stride, Strike or Raise a Shield with their reaction. On by default."
+            },
+            "bardAreas": {
+                "name": "Bard: composition areas",
+                "hint": "Directed Audience, In Tune and Chorus Companion: the bard is asked for the area's shape (emanation or cone) and where it spreads from before it's placed. On by default."
+            },
+            "bardCallResponse": {
+                "name": "Bard: Call and Response",
+                "hint": "The chosen ally gets a Respond button that extends the composition by 1 round. On by default."
+            },
+            "bardTriumphant": {
+                "name": "Bard: Triumphant Inspiration",
+                "hint": "After a melee critical hit, the bard is offered a 1-action composition cantrip to cast as a free action. On by default."
+            },
+            "bardEffortless": {
+                "name": "Bard: Effortless Concentration",
+                "hint": "At the start of the bard's turn, they pick one spell to Sustain for free. On by default."
+            },
+            "bardDaily": {
+                "name": "Bard: daily choices",
+                "hint": "After Rest for the Night: Esoteric Polymath (with Eclectic Polymath) and Versatile Signature. On by default."
+            },
+            "bardMasquerade": {
+                "name": "Bard: Masquerade of Seasons Stance",
+                "hint": "Entering the stance asks for the season, and the stance's resistance goes on. On by default."
+            },
+            "bardInspirationalFocus": {
+                "name": "Bard: Inspirational Focus",
+                "hint": "Refocusing refills the whole focus pool. On by default."
+            },
+            "bardFeats": {
+                "name": "Bard: other feats",
+                "hint": "Bestial Snarling, Combat Reading (the GM's secret roll and what can be told), Infectious Joke, Misdirecting Composition, Helt's Spelldance and True Hypercognition. On by default."
             }
         },
         "Chat": {
@@ -578,6 +690,495 @@
             "BloodShieldText": "+1 circumstance bonus to AC (+2 with 10 or more Hit Points spent) until the start of your next turn. You can Shield Block with it (Hardness {n}); it dissipates after a block.",
             "SharedPrey": "Share your prey with",
             "FuseStance": "Pick the two stances to fuse"
+        },
+        "Commander": {
+            "Banner": {
+                "Lost": "{name}'s banner is lost",
+                "LostLine": "{name}: Frightened 1",
+                "PickPoint": "Click where the banner lands (Esc to plant it in your square).",
+                "Retrieved": "{name} picks the banner back up"
+            },
+            "Card": {
+                "Commander": "Commander",
+                "Declined": "Didn't respond",
+                "Extra": "Extra reaction",
+                "ExtraUsed": "Used the extra reaction",
+                "Outside": "Outside the banner's aura: {names}.",
+                "Responded": "Responded",
+                "Saves": "Ask for saves",
+                "SavesHint": "Target the creatures that save (or leave the designated enemy), then click.",
+                "Skip": "Stop waiting",
+                "SkipHint": "Count everyone who hasn't answered as not responding",
+                "Squad": "Squad",
+                "Target": "Target: {name}",
+                "TargetFirst": "Target the creatures that should save first.",
+                "Waiting": "Waiting…"
+            },
+            "Cost": {
+                "Free": "free action",
+                "Part": "part of the reaction",
+                "Reaction": "reaction"
+            },
+            "Act": {
+                "Strike": "Strike",
+                "MeleeStrike": "Melee Strike",
+                "RangedStrike": "Ranged Strike",
+                "Stride": "Stride",
+                "Step": "Step",
+                "RaiseShield": "Raise a Shield",
+                "CastShield": "Cast shield",
+                "Reload": "Reload",
+                "Trip": "Trip",
+                "Shove": "Shove",
+                "Reposition": "Reposition",
+                "Grapple": "Grapple",
+                "Seek": "Seek",
+                "Hide": "Hide",
+                "Sneak": "Sneak",
+                "Leap": "Leap",
+                "PointOut": "Point Out",
+                "Swap": "Swap places with an adjacent ally",
+                "Toss": "Toss a consumable",
+                "Catch": "Catch and activate it",
+                "Cast": "Cast a damaging spell or cantrip",
+                "Assist": "Help with the maneuver",
+                "Respond": "Respond"
+            },
+            "Effects": {
+                "InspirationImmune": "Banner's Inspiration immunity",
+                "InspirationImmuneText": "Temporarily immune to Banner's Inspiration for 10 minutes.",
+                "Pincer": "Pincer Attack",
+                "PincerText": "The opponents you flanked are off-guard to your melee attacks until the start of the commander's next turn.",
+                "Piranha": "Piranha Assault: {name}",
+                "PiranhaText": "Your attacks against the marked creature ignore {n} of its resistance.",
+                "SetUp": "Set-Up Strike: {name}",
+                "SetUpText": "The marked creature is off-guard against your next attack (the first ally to attack it uses this).",
+                "Twirl": "Banner Twirl",
+                "TwirlText": "Concealed from ranged attacks until the start of the commander's next turn.",
+                "WaitForIt": "Wait For It...",
+                "WaitForItText": "+1 circumstance bonus to AC and saves while you Delay or Ready an action."
+            },
+            "Notes": {
+                "Combine": "Combine the Strikes' damage for resistances and weaknesses: their damage isn't applied automatically.",
+                "Counteract": "The commander picks one effect on each creature (mental, or clumsy, frightened, grabbed, slowed, stunned…), the GM checks its rank and DC, and Warfare Lore counteracts it.",
+                "Ballista": "The chosen squadmates must end within 10 feet of each other. The commander makes the ballista's Strike once everyone has answered.",
+                "Screen": "The squadmate it ends next to doesn't trigger reactions with spells or ranged attacks until the end of their next turn, or until they're no longer adjacent."
+            },
+            "Prompt": {
+                "Done": "Done: {what}",
+                "Extra": "You have an extra reaction for this from Drilled Reactions.",
+                "No": "Not this time",
+                "NoReaction": "You've used your reaction this round.",
+                "Ok": "Got it",
+                "Signals": "{commander} signals {tactic}",
+                "StrikeWith": "Strike: {weapon}",
+                "Target": "Target: {name}.",
+                "Title": "{tactic}: {name}",
+                "Unknown": "Unknown creature",
+                "SwapWith": "Swap with {name}",
+                "Swapped": "Swapped with {name}",
+                "Then": "Then, as a reaction:"
+            },
+            "Results": {
+                "Bleed": "{n} persistent bleed",
+                "Damage": "{n} damage",
+                "Dies": "dies",
+                "Healed": "{name}: healed {n}",
+                "Nothing": "no effect"
+            },
+            "Signal": {
+                "All": "Signal everyone in reach.",
+                "Cancel": "Not now",
+                "Extra": "Extra reaction",
+                "ExtraHint": "Drilled Reactions: an extra reaction that can only be used for this tactic",
+                "ExtraIntro": "Drilled Reactions: an extra reaction for up to {n} of them.",
+                "Go": "Signal",
+                "NoReaction": "Reaction used this round",
+                "NotHere": "Not on this scene",
+                "Outside": "Outside the banner's aura",
+                "Signal": "Signal",
+                "SignalHint": "This squadmate is signalled",
+                "Title": "Signal: {name}",
+                "UpTo": "Signal up to {n} squadmates.",
+                "One": "Signal one squadmate.",
+                "ExtraOne": "Drilled Reactions: an extra reaction for one of them."
+            },
+            "Squad": {
+                "Banner": "Banner carried by",
+                "BannerCompanion": "My companion",
+                "BannerSelf": "Me",
+                "Button": "Squad",
+                "Companion": "Commander's Companion",
+                "Intro": "Pick up to {max} squadmates to drill today. You always count as one too.",
+                "NoOne": "No allies to pick on this scene or in the party.",
+                "None": "None",
+                "NotNow": "Not now",
+                "Posted": "{name} drills the squad",
+                "Save": "Save",
+                "Title": "Squadmates: {name}",
+                "TooMany": "Only {max} squadmates: the first {max} were kept."
+            },
+            "Prepared": {
+                "Button": "Tactics",
+                "Title": "Prepared tactics: {name}",
+                "Intro": "Tick the tactics you prepare today (up to {max}).",
+                "Save": "Prepare these",
+                "TooMany": "Only {max} tactics can be prepared; the first {max} were kept.",
+                "Posted": "{name} prepared:",
+                "Ballista": "Insta-Ballista crew",
+                "BallistaHint": "(who carries the pieces; only they are signalled)",
+                "NotPrepared": "{tactic} isn't one of your prepared tactics today. Use it anyway?",
+                "UseAnyway": "Use it anyway",
+                "Cat": {
+                    "offensive": "offensive",
+                    "mobility": "mobility",
+                    "expert": "expert",
+                    "master": "master",
+                    "legendary": "legendary"
+                }
+            },
+            "Rapid": {
+                "Title": "Rapid Assessment",
+                "Intro": "Recall Knowledge about one creature you can see.",
+                "Creature": "Creature",
+                "Skill": "Skill",
+                "Best": "Your best skill that identifies it",
+                "Roll": "Recall Knowledge"
+            },
+            "Adaptive": {
+                "Title": "Adaptive Stratagem",
+                "Intro": "Replace one of your prepared expert, mobility or offensive tactics with another from your folio.",
+                "Out": "Replace",
+                "In": "With",
+                "Swap": "Swap them",
+                "Keep": "Keep my tactics",
+                "Posted": "{out} is swapped for {in}."
+            },
+            "Ballista": {
+                "Title": "Insta-Ballista",
+                "TargetFirst": "Target the enemy to fire the ballista at, then try again.",
+                "Ask": "Fire the ballista at {name}? Item bonus +{n} from the assisting squadmates.",
+                "Fire": "Fire",
+                "Helpers": "Assisting squadmates",
+                "Far": "{name} is more than 200 feet away.",
+                "Damage": "Insta-Ballista",
+                "DamageCrit": "Insta-Ballista (critical hit, doubled)"
+            },
+            "SeekDestroy": {
+                "Title": "Seek and Destroy: {name}",
+                "Ask": "{name} succeeded at Seek. Tick the enemies they found: their next Strike against one of them before the end of the commander's next turn gets the precision damage.",
+                "Mark": "These were found",
+                "None": "Nobody new",
+                "Effect": "Seek and Destroy",
+                "EffectText": "Your next successful Strike before the end of the commander's next turn against a creature you found with this Seek deals {n} additional precision damage."
+            },
+            "Screen": {
+                "Title": "Protective Screen",
+                "Pick": "{name} ended next to more than one squadmate. Who gets the screen?",
+                "NoOne": "{name} didn't end next to another squadmate, so nobody is screened.",
+                "Effect": "Protective Screen ({name})",
+                "EffectText": "You don't trigger reactions when you cast spells or make ranged attacks, until the end of your next turn or until you're no longer adjacent to {name}.",
+                "Posted": "{name} is screened by {by}."
+            },
+            "Talmandor": {
+                "Title": "For Talmandor! For Freedom!",
+                "Pick": "Pick one effect on each creature to try to counteract.",
+                "Nothing": "No one in the banner's aura has an effect this can counteract.",
+                "Nothing1": "Nothing",
+                "Go": "Counteract these",
+                "GMTitle": "Counteract: ranks and DCs",
+                "GMIntro": "Check each effect's counteract rank and DC (filled in from its source where possible).",
+                "Rank": "Rank",
+                "DC": "DC",
+                "GMGo": "Roll",
+                "NoLore": "No Warfare Lore to counteract with.",
+                "RollLabel": "Counteract {name} ({holder})",
+                "Ended": "{holder}: {name} ends",
+                "Stays": "{holder}: {name} stays",
+                "NotRolled": "{holder}: {name} wasn't rolled"
+            },
+            "Guillotine": {
+                "Title": "Bloody Guillotine: witnesses",
+                "Ask": "These enemies can see the creature Bloody Guillotine killed. Untick anyone who didn't witness it.",
+                "Go": "They save",
+                "None": "No one saw it",
+                "Card": "Bloody Guillotine",
+                "CardText": "Enemies who witnessed the kill save against the commander's class DC or are sickened (emotion, mental)."
+            }
+        },
+        "Fighter": {
+            "Combined": "{feat}: {n} hits, combined",
+            "DamageFlavor": "Failure damage",
+            "DisorientingOpening": "Disorienting Opening",
+            "Unknown": "Unknown creature",
+            "Effects": {
+                "Disarmed": "Disarmed (−2 to attacks with the item)",
+                "DisarmedText": "−2 circumstance penalty to attacks with the disarmed item, and further Disarm attempts get +2, until the start of your turn.",
+                "Grounded": "Can't leave the ground",
+                "GroundedText": "Can't Fly, Leap, levitate or otherwise leave the ground until the end of the fighter's next turn.",
+                "NextMelee": "Flinging Charge: {name}",
+                "NextMeleeText": "The target is off-guard against your next melee attack against it this turn.",
+                "OffGuardThis": "{name}: target off-guard",
+                "OffGuardThisText": "The target is off-guard against this Strike.",
+                "Shatter": "Shatter Defenses",
+                "ShatterText": "Off-guard until the frightened condition ends."
+            },
+            "Flex": {
+                "Intro": "Pick today's fighter feats. Yesterday's are replaced. Prerequisites aren't checked.",
+                "Keep": "Keep yesterday's",
+                "None": "None",
+                "Posted": "{name} prepares today's feats",
+                "Save": "Save",
+                "Slot": "Feat of level {n} or lower",
+                "Title": "Combat Flexibility: {name}"
+            },
+            "Lines": {
+                "CrashingSlam": "{name} is knocked prone (critical Trip) and takes {n} bludgeoning damage.",
+                "Damage": "{name} takes {n} damage.",
+                "Disarm": "{name} takes −2 to attacks with the disarmed item until the start of its turn.",
+                "DisarmCrit": "{name} drops the item it was holding.",
+                "Gets": "{name}: {what}",
+                "Grounded": "{name} can't leave the ground until the end of your next turn.",
+                "Move": {
+                    "shove": "Push {name} {feet} feet away from you.",
+                    "pull": "Pull {name} 5 feet toward you; you can move with it. Neither triggers reactions.",
+                    "reposition": "Move {name} up to {feet} feet, staying within your reach."
+                },
+                "NextAlly": "The next ally to attack {name} gets +{n}.",
+                "NextMelee": "{name} is off-guard against your next melee attack this turn.",
+                "Nothing": "no effect",
+                "Saves": "{name} saves against your class DC (on the feat's card).",
+                "Shatter": "{name} is off-guard until its frightened ends.",
+                "RaisedShield": "You raise your shield."
+            },
+            "Next": {
+                "AnyTarget": "Target any creature (Triple Shot lets it be the same one).",
+                "Done": "Done",
+                "Intro": "Make the next Strike of {feat}.",
+                "Near": "Target an enemy within {feet} feet of {name} first.",
+                "OtherTarget": "Target a different creature first.",
+                "SameTarget": "Same target: {name}.",
+                "Third": "Triple Shot: a third Strike",
+                "Title": "{feat}: Strike {n}",
+                "TripleAsk": "Two shots at −2 each, or three at −4 each (Triple Shot, 3 actions)?",
+                "Two": "Two shots",
+                "Three": "Three shots"
+            },
+            "Note": {
+                "Title": "{feat}: {result}"
+            },
+            "Notes": {
+                "Exacting": "This attack doesn't count toward your multiple attack penalty.",
+                "Felling": "If the target is flying and took damage, it falls up to 120 feet, gently.",
+                "TurnEnds": "Your turn ends.",
+                "Overwhelming": "The hit is a critical hit.",
+                "Revealing": "If it took damage, you can lodge the weapon in it: concealed needs no flat check, hidden is DC 5.",
+                "SeverSpace": "Afterwards you and the target end up adjacent: you choose whether you move, it moves, or you meet halfway.",
+                "KnockSense": "If it dealt damage, your confused ally automatically succeeds at the flat check to end confused.",
+                "Assessment": "Recall Knowledge about the target now (it's immune to Combat Assessment for a day).",
+                "AssessmentCrit": "Recall Knowledge about the target now, with a +2 circumstance bonus (it's immune to Combat Assessment for a day)."
+            },
+            "Offer": {
+                "Title": "{feat}",
+                "Yes": "Yes",
+                "No": "No",
+                "shove": "Shove {name} {feet} feet?",
+                "pull": "Pull {name} 5 feet toward you?",
+                "reposition": "Reposition {name} up to {feet} feet?",
+                "trip": "Trip {name}?",
+                "disarm": "Disarm {name}?"
+            },
+            "Many": {
+                "NoTargets": "No enemies to target.",
+                "Title": "{feat}: {n} targets",
+                "Intro": "One Strike against each: {names}. Pick the weapon and your current penalty; every Strike uses it."
+            },
+            "Swipe": {
+                "Title": "Swipe: a second enemy",
+                "Ask": "Compare the attack to an enemy next to {name}, within your reach.",
+                "Nobody": "Only one",
+                "Second": "{name}: {total} against AC {ac}, {result}."
+            },
+            "SameDamage": "{feat}: one damage roll for every hit",
+            "Determination": {
+                "Nothing": "Nothing to shrug off.",
+                "Ask": "Pick a condition to end, or a spell effect to counteract.",
+                "Ended": "{name} shrugs off {what}.",
+                "Counteract": "Determination: counteract {what} (rank {rank})",
+                "CounteractNote": "Counteract {what}: your Will save is the counteract check, at counteract rank {rank}. If it succeeds, remove the effect."
+            },
+            "Dazzling": {
+                "Immune": "Immune to {feat}",
+                "ImmuneText": "Temporarily immune to this fighter's Dazzling Display for 1 minute."
+            }
+        },
+        "Classes": {
+            "kineticist": "Kineticist",
+            "necromancer": "Necromancer",
+            "commander": "Commander",
+            "fighter": "Fighter",
+            "barbarian": "Barbarian",
+            "bard": "Bard",
+            "champion": "Champion",
+            "inventor": "Inventor",
+            "investigator": "Investigator",
+            "monk": "Monk",
+            "ranger": "Ranger",
+            "sorcerer": "Sorcerer",
+            "swashbuckler": "Swashbuckler"
+        },
+        "Bard": {
+            "Unknown": "Unknown creature",
+            "Area": {
+                "Intro": "How does {spell} spread?",
+                "Shape": "Shape",
+                "Emanation": "{n}-foot emanation",
+                "Cone": "{n}-foot cone (Directed Audience)",
+                "From": "Spreads from",
+                "Me": "Me",
+                "Companion": "{name} (Chorus Companion)",
+                "Place": "Place it"
+            },
+            "Call": {
+                "Title": "Call and Response",
+                "Pick": "Who can respond to your call? ({spell})",
+                "Card": "{name} can respond to the call as a single action (auditory, concentrate) to extend {spell} by 1 round.",
+                "Respond": "Respond (1 action)",
+                "Responded": "Responded",
+                "Waiting": "Waiting for the response",
+                "Extended": "{spell} lasts 1 round longer ({n} effects)."
+            },
+            "Effortless": {
+                "Title": "Effortless Concentration",
+                "Intro": "Your turn begins: which spell do you Sustain for free?",
+                "Done": "{name} Sustains {spell} with Effortless Concentration."
+            },
+            "Focus": {
+                "Full": "Inspirational Focus: {name}'s focus pool is full again ({n})."
+            },
+            "Follow": {
+                "Pick": {
+                    "advance": "Courageous Advance: which ally the anthem reaches can Stride with their reaction?",
+                    "assault": "Courageous Assault: which ally the anthem reaches can make a melee Strike with their reaction?",
+                    "onslaught": "Courageous Onslaught: which ally the anthem reaches can Stride and then make a melee Strike with their reaction?",
+                    "coordination": "Defensive Coordination: which ally the anthem reaches can Raise a Shield with their reaction?"
+                },
+                "Spent": "{name} (reaction used)",
+                "NoOne": "No one",
+                "Declined": "{name} doesn't take {feat}.",
+                "Did": "{name}: {what}.",
+                "Shared": "Shared Assault",
+                "SharedPick": "{name} critically hit! Shared Assault: which other ally the anthem reaches can make a melee Strike with their reaction?",
+                "Intro": "{bard} uses {feat}. With your reaction:",
+                "Step": {
+                    "stride": "Stride",
+                    "strike": "Make a melee Strike",
+                    "shield": "Raise a Shield"
+                },
+                "NoReaction": "You've used your reaction this round.",
+                "Ok": "Got it",
+                "Stride": "I've Strode",
+                "Strode": "Strode",
+                "Not": "Not this time",
+                "StrikeWith": "Strike: {weapon}",
+                "ThenStrike": "Now the melee Strike:",
+                "NoShield": "You have no shield to raise.",
+                "Raise": "Raise a Shield",
+                "Raised": "Raised a Shield"
+            },
+            "Vigorous": {
+                "Done": "Vigorous Anthem: {names} gain {n} temporary Hit Points for 1 minute."
+            },
+            "Triumphant": {
+                "Title": "Triumphant Inspiration",
+                "Intro": "A critical hit! Cast a 1-action composition cantrip as a free action?"
+            },
+            "Signature": {
+                "Title": "Versatile Signature",
+                "Intro": "You can change one signature spell to another of the same rank.",
+                "Keep": "Keep my signature spells",
+                "Swap": "Rank {rank}: {from} → {to}",
+                "Save": "Done"
+            },
+            "Polymath": {
+                "Title": "Esoteric Polymath",
+                "Intro": "Choose a spell from your book of occult spells. One in your repertoire is a signature spell today; one that isn't is in your repertoire until your next daily preparations. Drop a spell below to add it to the book.",
+                "None": "No spell today",
+                "Rank": "Rank {n}:",
+                "DropHere": "Drop a spell here to add it to your book",
+                "Added": "{name} is added to your book.",
+                "Ok": "Done",
+                "Keep": "Eclectic Polymath: keep {name} in your repertoire by losing another spell of its rank?",
+                "LetGo": "Let {name} go",
+                "Drop": "Lose {name}"
+            },
+            "Masquerade": {
+                "Intro": "Which season do you dance?",
+                "water": "Water",
+                "fire": "Fire",
+                "void": "Void",
+                "cold": "Cold",
+                "Effect": "Masquerade of Seasons Stance ({trait})",
+                "Text": "You have resistance to damage from {trait} effects."
+            },
+            "Snarl": {
+                "NoOne": "No enemy is next to you or your animal minions (or they're immune for now).",
+                "Intro": "Roll once against the Will DC of the {n} enemies next to you and your animal minions.",
+                "Frightened": "{name}: Frightened {n}",
+                "Unmoved": "{name}: unmoved",
+                "Immune": "Immune to {name}'s Bestial Snarling"
+            },
+            "Reading": {
+                "Pick": "Which enemy do you read?",
+                "Immune": "Immune to {name}'s Combat Reading",
+                "GMTitle": "Combat Reading: {bard} reads {name}",
+                "Result": "Occultism {total} against DC {dc}: {degree}",
+                "TellTwo": "Tell them two of these:",
+                "TellOne": "Tell them one of these:",
+                "TellFalse": "Give them false information about one of these:",
+                "TellNothing": "They learn nothing.",
+                "Weakness": "Highest weakness: {type} {n}",
+                "LowSave": "Lowest save: {save} {n}",
+                "Immunity": "An immunity: {type}",
+                "Resistance": "Highest resistance: {type} {n}",
+                "NoFacts": "No weaknesses, immunities or resistances to tell."
+            },
+            "Joke": {
+                "Target": "Target the creature for Infectious Joke first.",
+                "Card": "The target saves against the bard's Performance DC.",
+                "Sustained": "Sustained: another creature within 30 feet saves.",
+                "Ends": "{name} isn't laughing: Infectious Joke ends for everyone.",
+                "Laughing": "{name} is laughing uncontrollably and can't use reactions.",
+                "Slowed": "{name}: Slowed 1",
+                "Prone": "{name}: falls prone",
+                "Effect": "Infectious Joke",
+                "EffectText": "Plagued with uncontrollable laughter: you can't use reactions.",
+                "Sustain": "Sustain: another save"
+            },
+            "Misdirect": {
+                "Title": "Misdirecting Composition",
+                "Pick": "Who is {name} off-guard to instead of you? (an ally within reach of it)",
+                "Done": "{name} is off-guard to {ally}'s melee attacks instead.",
+                "Effect": "Misdirecting Composition",
+                "EffectText": "The feinted creature is off-guard to your next melee attack."
+            },
+            "Spelldance": {
+                "Beaten": "Beat {n} of {of} observers: they don't react to your Strides now.",
+                "Crits": "{n} take a –1 to saves against the spell you cast as part of it.",
+                "Then": "Stride once or twice, then Cast a Spell.",
+                "Effect": "Helt's Spelldance",
+                "EffectText": "Creatures you beat don't react to your movement this turn.",
+                "Immune": "Immune to {name}'s Helt's Spelldance"
+            },
+            "Hyper": {
+                "Title": "True Hypercognition ({n} of 5)",
+                "Intro": "Recall Knowledge {n} of 5.",
+                "Creature": "About",
+                "Anything": "Something else",
+                "Skill": "Skill",
+                "Roll": "Recall Knowledge",
+                "Done": "That's all"
+            }
         }
     }
 }
