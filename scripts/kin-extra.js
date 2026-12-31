@@ -1166,7 +1166,7 @@ export function wrapApplyDamage() {
         const hpAfter = hpOf(real);
         const lost = Math.max(0, hpBefore - hpAfter);
         const info = { actor: real, token, damage, params, lost, hpAfter: real.hitPoints?.value ?? real.system?.attributes?.hp?.value ?? 0 };
-        afterDamage(info).catch((err) => warn("After damage", err));
+        if (globalThis.NurochAutomation?.on?.(real, "class") !== false) afterDamage(info).catch((err) => warn("After damage", err));
         for (const fn of afterDamageHandlers) Promise.resolve(fn(info)).catch((err) => warn("After damage", err));
         return result;
     };

@@ -501,6 +501,12 @@ Fighter reactions are prompted by Reaction Prompter like any other reaction.
 
 Settings: **Fighter: Strike feats**, **two- and three-Strike feats**, **passives**, **Combat Flexibility** (all on).
 
+## Automation per character (1.15.1)
+
+With General Automations' **Automation per character** panel, the GM can switch Class Automation off for one
+character: nothing here acts on their class features (cards, turns, daily preparations, damage they take), and General
+Automations leaves their class abilities to the table, as it does for a class that isn't automated yet.
+
 ## Bard (1.15.0)
 
 **Composition follow-ups.** A spellshape counts when it's toggled on the spellcasting entry, or its card was posted

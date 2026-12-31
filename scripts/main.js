@@ -22,6 +22,9 @@ import * as Bard from "./bard.js";
 const CLASSES = [Kineticist, Necromancer, Grave, GraveMore, Commander, Fighter, Bard];
 /** Which class each part of this module belongs to (its "Class:" switch in the settings) */
 const CLASS_OF = new Map([[Kineticist, "kineticist"], [Necromancer, "necromancer"], [Grave, "necromancer"], [GraveMore, "necromancer"], [Commander, "commander"], [Fighter, "fighter"], [Bard, "bard"]]);
+/** The GM's per-character panel (General Automations) switched Class Automation off for this character */
+export const classOffFor = (doc) => globalThis.NurochAutomation?.on?.(doc?.actor ?? doc, "class") === false;
+
 /** Every class with a switch: the fully automated ones, then those with some class features automated */
 export const CLASS_SWITCHES = ["kineticist", "necromancer", "commander", "fighter", "bard", "barbarian", "champion", "inventor", "investigator", "monk", "ranger", "sorcerer", "swashbuckler"];
 const switchKey = (cls) => `class${cls[0].toUpperCase()}${cls.slice(1)}`;
@@ -353,14 +356,14 @@ Hooks.once("ready", () => {
     Hooks.on("getActorSheetHeaderButtons", (sheet, buttons) => (on() ? Commander.headerButtons(sheet, buttons) : undefined));
     Hooks.on("getHeaderControlsActorSheetV2", (app, controls) => (on() ? Commander.headerControls(app, controls) : undefined));
     Hooks.on("pf2e.restForTheNight", (actor) => {
-        if (!on()) return;
+        if (!on() || classOffFor(actor)) return;
         Commander.onRest(actor).catch((err) => warn("Squad", err));
         Fighter.onRest(actor).catch((err) => warn("Combat Flexibility", err));
         if (classOn("bard")) Bard.onRest(actor).catch((err) => warn("Bard daily preparations", err));
     });
     // Fighter: Bravery lowers frightened as it's gained; Shatter Defenses' off-guard ends with frightened
-    Hooks.on("preCreateItem", (item, data) => (on() ? Fighter.onPreCreateItem(item, data) : undefined));
-    Hooks.on("preUpdateItem", (item, changes) => (on() ? Fighter.onPreUpdateItem(item, changes) : undefined));
+    Hooks.on("preCreateItem", (item, data) => (on() && !classOffFor(item.parent) ? Fighter.onPreCreateItem(item, data) : undefined));
+    Hooks.on("preUpdateItem", (item, changes) => (on() && !classOffFor(item.parent) ? Fighter.onPreUpdateItem(item, changes) : undefined));
     Hooks.on("deleteItem", (item) => {
         if (on()) Fighter.onDeleteItem(item).catch((err) => warn("Shatter Defenses", err));
     });
@@ -409,11 +412,12 @@ Hooks.once("ready", () => {
     });
 
     Hooks.on("preCreateChatMessage", (message, _data, _options, userId) => {
-        if (!on()) return;
+        if (!on() || classOffFor(message.actor)) return;
         for (const c of activeClasses()) c.onPreCreate?.(message, userId);
     });
 
     Hooks.on("createChatMessage", async (message, _options, userId) => {
+        if (classOffFor(message.actor)) return;
         if (userId === game.user.id && setting("enabled") !== false && classOn("sorcerer")) BloodMagic.onCast(message).catch((err) => warn("Blood magic", err));
         if (!on()) return;
         if (userId === game.user.id) {
@@ -429,12 +433,12 @@ Hooks.once("ready", () => {
     });
 
     Hooks.on("updateChatMessage", async (message, changes) => {
-        if (!on() || !isActiveGM()) return;
+        if (!on() || !isActiveGM() || classOffFor(message.actor)) return;
         for (const c of activeClasses()) await c.onUpdateGM?.(message, changes);
     });
 
     Hooks.on("createItem", async (item) => {
-        if (!on()) return;
+        if (!on() || classOffFor(item.parent)) return;
         for (const c of activeClasses()) await c.onConditionAdded?.(item);
     });
 
@@ -452,12 +456,12 @@ Hooks.once("ready", () => {
     });
 
     Hooks.on("pf2e.startTurn", async (combatant) => {
-        if (!on()) return;
+        if (!on() || classOffFor(combatant?.actor)) return;
         for (const c of activeClasses()) await c.onStartTurn?.(combatant);
     });
 
     Hooks.on("pf2e.endTurn", async (combatant) => {
-        if (!on()) return;
+        if (!on() || classOffFor(combatant?.actor)) return;
         for (const c of activeClasses()) await c.onEndTurn?.(combatant);
     });
 
