@@ -618,7 +618,10 @@ Hag's Retributive Spite is shown, not applied (it waits for the next creature th
 sorcerer's damage type is untyped unless the GM changes it.
 
 ## Settings
-Each feature has its own world setting under **Configure Settings → PF2e Nuroch's Class Automation**.
+Each feature has its own setting.
+
+**Where to find them:** Configure Settings shows only the master switch and an **Open settings** button. The button opens one window with a tab for each category, a search box across every category, a dot beside any setting changed from its default, and **All on**, **All off** and **Reset to defaults** buttons for each category. Changes apply when you press **Save changes**. Players open the same window to change their own (per-user) settings; world settings there are GM-only.
+
 
 ## Publishing on GitHub
 

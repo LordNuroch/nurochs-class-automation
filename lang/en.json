@@ -1179,6 +1179,23 @@
                 "Roll": "Recall Knowledge",
                 "Done": "That's all"
             }
+        },
+        "SettingsWindow": {
+            "title": "Class Automation: settings",
+            "menuName": "All settings",
+            "open": "Open settings",
+            "menuHint": "Every setting of this module, sorted into categories, with a search box, a dot beside anything changed from its default, and all on, all off and reset buttons for each category.",
+            "Cat": {
+                "general": "Classes on and off",
+                "bard": "Bard",
+                "commander": "Commander",
+                "fighter": "Fighter",
+                "kinBlast": "Kineticist: blasts",
+                "kinAura": "Kineticist: aura and stances",
+                "kineticist": "Kineticist: impulses",
+                "necromancer": "Necromancer",
+                "sorcerer": "Sorcerer"
+            }
         }
     }
 }

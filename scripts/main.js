@@ -255,6 +255,21 @@ function buildApi() {
 
 Hooks.once("init", () => {
     registerSettings();
+    globalThis.NurochSettingsWindow?.install({
+        module: MOD,
+        title: `${MOD}.SettingsWindow.title`,
+        categories: [
+            { id: "general", label: `${MOD}.SettingsWindow.Cat.general`, match: /^(class[A-Z]|useButtons$|showDoubledRolls$)/ },
+            { id: "bard", label: `${MOD}.SettingsWindow.Cat.bard`, match: /^bard/ },
+            { id: "commander", label: `${MOD}.SettingsWindow.Cat.commander`, match: /^cmd/ },
+            { id: "fighter", label: `${MOD}.SettingsWindow.Cat.fighter`, match: /^ftr/ },
+            { id: "kinBlast", label: `${MOD}.SettingsWindow.Cat.kinBlast`, keys: ["kinBlastAutoRoll", "kinBlastApply", "kinCriticalBlast", "kinChannelFreeAction", "kinWeaponInfusion", "kinChainInfusion", "kinTwoElement", "kinImpulseJunction"] },
+            { id: "kinAura", label: `${MOD}.SettingsWindow.Cat.kinAura`, keys: ["kinAuraWarnings", "kinStancesEnd", "kinAuraKnockedOut", "kinAuraStances", "kinStanceTargets", "kinImperiousAura", "kinMagneticField", "kinDesertWind", "kinAirShroud", "kinDrowningMist", "kinAuraRing"] },
+            { id: "kineticist", label: `${MOD}.SettingsWindow.Cat.kineticist`, match: /^kin/ },
+            { id: "necromancer", label: `${MOD}.SettingsWindow.Cat.necromancer`, match: /^nec/ },
+            { id: "sorcerer", label: `${MOD}.SettingsWindow.Cat.sorcerer`, keys: ["bloodMagic"] },
+        ],
+    });
     const module = game.modules.get(MOD);
     if (module) module.api = { ...(module.api ?? {}), ...buildApi() };
     CONFIG.queries ??= {};
