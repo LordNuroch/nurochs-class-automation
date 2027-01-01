@@ -413,8 +413,12 @@ Insta-Ballista, they also tick its crew. Using a tactic that isn't prepared asks
 
 **When the commander rolls initiative (1.14.0).**
 
-- **Rapid Assessment:** pick a creature you can see (and a skill, or your best one that identifies it); Recall
-  Knowledge is rolled through the system's action.
+- **Rapid Assessment:** pick a creature you can see and a skill, or leave it on your best skill that identifies it,
+  and Recall Knowledge is rolled against it. Only the skills that can identify that creature are offered (its traits
+  decide: Religion for undead, Arcana or Crafting for constructs…), plus your Lores, with each modifier shown; the list
+  changes when you pick another creature. A creature with no identifying trait gets the usual knowledge skills. A Lore
+  rolls against the easier Lore DC (the GM can adjust for a very specific Lore). Fixed in 1.16.3: it no longer offers or
+  falls back to skills that don't apply.
 - **Adaptive Stratagem:** swap one prepared expert, mobility or offensive tactic for another in your folio.
 
 **More tactics (1.14.0).**
@@ -556,7 +560,8 @@ just before the composition.
   off-guard to that ally's next melee attack.
 - **Helt's Spelldance:** one Performance check against every observer's Perception DC. Those you beat don't react to
   your Strides this turn (Reaction Automation), those you critically beat take its –1 to saves, then 10 minutes' immunity.
-- **True Hypercognition:** up to five Recall Knowledge checks in a row (a creature and a skill each).
+- **True Hypercognition:** up to five Recall Knowledge checks in a row (a creature and a skill each). As with Rapid
+  Assessment, only skills that can identify the creature picked are offered, plus your Lores.
 - **Martial Performance** (since 1.10.0): your Strike extends Courageous Anthem.
 
 **Reactions** are in Reaction Automation (its **Bard reactions** setting): Counter Performance, Double Take, Emotional Push,

@@ -843,6 +843,7 @@
                 "Creature": "Creature",
                 "Skill": "Skill",
                 "Best": "Your best skill that identifies it",
+                "LoreNote": "Only skills that can identify the creature are listed, plus your Lores (the GM decides whether a Lore fits).",
                 "Roll": "Recall Knowledge"
             },
             "Adaptive": {

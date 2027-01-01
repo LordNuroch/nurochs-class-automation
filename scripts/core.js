@@ -1300,3 +1300,48 @@ export async function undoApplied(store, path, entry, { actor = null, name = "",
 export function doneKeys(group) {
     return new Set(Object.entries(group?.flags?.[MOD]?.done ?? {}).filter(([, v]) => v).map(([k]) => k));
 }
+
+/* -------------------------------------------- */
+/*  Recall Knowledge: which skills apply        */
+/* -------------------------------------------- */
+
+/** The skills Recall Knowledge uses when there's no creature to identify (the system's own list) */
+export const RECALL_SKILLS = ["arcana", "crafting", "medicine", "nature", "occultism", "religion", "society"];
+
+/**
+ * The skills that can Recall Knowledge about this target: the skills its traits call for (an undead: Religion), or the
+ * usual knowledge skills when it has none or there's no creature, plus the roller's Lores (the GM decides whether a
+ * Lore fits). Never Athletics, Stealth and the like. { list: [{ slug, label, mod, lore }], best }
+ */
+export function recallSkillsFor(actor, target = null) {
+    const identifying = target?.identificationDCs?.skills;
+    const core = Array.isArray(identifying) && identifying.length ? identifying : RECALL_SKILLS;
+    const skills = actor?.skills ?? {};
+    const entry = (slug, s, lore) => ({ slug, label: s.label ?? slug, mod: Number(s.mod ?? s.check?.mod ?? 0) || 0, lore });
+    const list = core.filter((slug) => skills[slug]).map((slug) => entry(slug, skills[slug], false));
+    for (const [slug, s] of Object.entries(skills)) if (s?.lore && !list.some((x) => x.slug === slug)) list.push(entry(slug, s, true));
+    const best = list.filter((x) => !x.lore).sort((a, b) => b.mod - a.mod)[0]?.slug ?? list[0]?.slug ?? null;
+    return { list, best };
+}
+
+/** `<option>`s for a skill picker: "Religion (+9)", Lores marked, the best first when asked */
+export function recallOptionsHtml({ list }, { bestLabel = null } = {}) {
+    const sign = (n) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
+    const opts = list.map((x) => `<option value="${esc(x.slug)}">${esc(x.label)} (${sign(x.mod)})</option>`).join("");
+    return (bestLabel ? `<option value="">${esc(bestLabel)}</option>` : "") + opts;
+}
+
+/**
+ * Roll Recall Knowledge with the system's action. An identifying skill against an NPC gets the system's DC; a Lore
+ * gets the easier Lore DC (the GM can adjust for a very specific Lore).
+ */
+export async function rollRecall(actor, skill, target = null) {
+    const targetActor = target?.actor ?? target ?? null;
+    const lore = !!actor?.skills?.[skill]?.lore;
+    const loreDc = lore ? targetActor?.identificationDCs?.lore?.[0]?.dc : null;
+    const action = game.pf2e?.actions?.get?.("recall-knowledge");
+    const options = { actors: [actor], statistic: skill, target: target?.object ?? target ?? undefined };
+    if (Number.isFinite(loreDc)) options.difficultyClass = { value: loreDc, visible: false };
+    if (action?.use) return action.use(options);
+    return actor?.skills?.[skill]?.roll?.({ extraRollOptions: ["action:recall-knowledge", `action:recall-knowledge:${skill}`], ...(Number.isFinite(loreDc) ? { dc: { value: loreDc, visible: false } } : {}) });
+}

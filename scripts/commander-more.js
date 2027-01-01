@@ -16,7 +16,7 @@
  * - Bloody Guillotine: enemies who can see a creature it kills save against being sickened.
  */
 
-import { MOD, warn, esc, isActiveGM, ctxOf, tokenOf, distanceBetween, roundKey, isEnemyOf, onAsk, onGM, askOwner, asGM, applyRoll, damageRollClass, postNote } from "./core.js";
+import { MOD, warn, esc, isActiveGM, ctxOf, tokenOf, distanceBetween, roundKey, isEnemyOf, onAsk, onGM, askOwner, asGM, applyRoll, damageRollClass, postNote, recallSkillsFor, recallOptionsHtml, rollRecall } from "./core.js";
 import { internals as C, startSaves, isTactic, isCommander, squadOf } from "./commander.js";
 
 const t = (key, data) => (data ? game.i18n.format(`${MOD}.Commander.${key}`, data) : game.i18n.localize(`${MOD}.Commander.${key}`));
@@ -169,14 +169,23 @@ function visibleEnemies(commander) {
 async function rapidAssessment(commander) {
     const enemies = visibleEnemies(commander);
     if (!enemies.length) return;
-    const skills = Object.entries(commander.skills ?? {}).filter(([, s]) => s?.proficient !== false);
-    const skillOptions = skills.map(([slug, s]) => `<option value="${esc(slug)}">${esc(s.label ?? slug)}</option>`).join("");
+    // The skills follow the creature picked: only those that can identify it (and the commander's Lores)
+    const optionsFor = (uuid) => recallOptionsHtml(recallSkillsFor(commander, fromUuidSync(uuid)?.actor), { bestLabel: t("Rapid.Best") });
     const enemyOptions = enemies.map((tok) => `<option value="${esc(tok.uuid)}">${esc(tok.name)}</option>`).join("");
     const answer = await DialogV2()?.wait({
         window: { title: t("Rapid.Title"), icon: "fa-solid fa-magnifying-glass" },
         content: `<p>${esc(t("Rapid.Intro"))}</p>
 <div class="form-group"><label>${esc(t("Rapid.Creature"))}</label><select name="creature">${enemyOptions}</select></div>
-<div class="form-group"><label>${esc(t("Rapid.Skill"))}</label><select name="skill"><option value="">${esc(t("Rapid.Best"))}</option>${skillOptions}</select></div>`,
+<div class="form-group"><label>${esc(t("Rapid.Skill"))}</label><select name="skill">${optionsFor(enemies[0].uuid)}</select></div>
+<div class="pnca-note"><p>${esc(t("Rapid.LoreNote"))}</p></div>`,
+        render: (_event, dialog) => {
+            const root = dialog.element ?? dialog;
+            const creature = root.querySelector?.('[name="creature"]');
+            const skill = root.querySelector?.('[name="skill"]');
+            creature?.addEventListener("change", () => {
+                if (skill) skill.innerHTML = optionsFor(creature.value);
+            });
+        },
         buttons: [
             { action: "go", label: t("Rapid.Roll"), default: true, callback: (_e, button) => ({ creature: button.form.querySelector('[name="creature"]').value, skill: button.form.querySelector('[name="skill"]').value }) },
             { action: "skip", label: t("Squad.NotNow"), callback: () => null },
@@ -188,20 +197,14 @@ async function rapidAssessment(commander) {
     const target = fromUuidSync(answer.creature);
     if (!target) return;
     // Without a choice: the best of the skills that identify it
-    let skill = answer.skill;
-    if (!skill) {
-        const identifying = target.actor?.identificationDCs?.skills ?? [];
-        const usable = identifying.filter((s) => commander.skills?.[s]);
-        skill = usable.sort((a, b) => (commander.skills[b].mod ?? 0) - (commander.skills[a].mod ?? 0))[0] ?? "society";
-    }
+    const skill = answer.skill || recallSkillsFor(commander, target.actor).best;
+    if (!skill) return;
     try {
         target.object?.setTarget?.(true, { releaseOthers: true, groupSelection: false });
     } catch {
         /* the map isn't open */
     }
-    const action = game.pf2e?.actions?.get?.("recall-knowledge");
-    if (action?.use) await action.use({ actors: [commander], statistic: skill, target: target.object ?? target.actor });
-    else await commander.skills?.[skill]?.roll?.({ extraRollOptions: ["action:recall-knowledge"] });
+    await rollRecall(commander, skill, target);
 }
 
 async function adaptiveStratagem(commander) {

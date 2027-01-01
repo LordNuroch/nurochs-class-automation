@@ -19,7 +19,7 @@
  * True Hypercognition.
  */
 
-import { MOD, warn, esc, isActiveGM, ctxOf, tokenOf, distanceBetween, isEnemyOf, onAsk, onGM, askOwner, asGM, postNote, addCondition, conditionUuid, effectContext, addEffectFromUuid, roundKey } from "./core.js";
+import { MOD, warn, esc, isActiveGM, ctxOf, tokenOf, distanceBetween, isEnemyOf, onAsk, onGM, askOwner, asGM, postNote, addCondition, conditionUuid, effectContext, addEffectFromUuid, roundKey, recallSkillsFor, recallOptionsHtml, rollRecall } from "./core.js";
 import { hasFeat, slugOf, spellOf, isSpellCastMessage } from "./necromancer.js";
 
 const GEN = "nurochs-general-automations";
@@ -986,15 +986,23 @@ onGM("bardSpelldance", async ({ bard, item, beaten, crits }) => {
 
 /** True Hypercognition: up to five Recall Knowledge checks */
 async function trueHypercognition(bard) {
-    const action = game.pf2e?.actions?.get?.("recall-knowledge");
     for (let i = 0; i < 5; i++) {
         const enemies = (canvas?.scene?.tokens ?? []).filter((tk) => tk.actor && !tk.hidden && tk.actor !== bard);
-        const skills = Object.entries(bard.skills ?? {});
+        // the skills follow the creature picked (only those that identify it, and the bard's Lores)
+        const optionsFor = (uuid) => recallOptionsHtml(recallSkillsFor(bard, uuid ? fromUuidSync(uuid)?.actor : null));
         const answer = await wait({
             window: { title: t("Hyper.Title", { n: i + 1 }), icon: "fa-solid fa-brain" },
             content: `<p>${esc(t("Hyper.Intro", { n: i + 1 }))}</p>
 <div class="form-group"><label>${esc(t("Hyper.Creature"))}</label><select name="creature"><option value="">${esc(t("Hyper.Anything"))}</option>${enemies.map((tk) => `<option value="${esc(tk.uuid)}">${esc(visibleName(tk))}</option>`).join("")}</select></div>
-<div class="form-group"><label>${esc(t("Hyper.Skill"))}</label><select name="skill">${skills.map(([slug, s]) => `<option value="${esc(slug)}">${esc(s.label ?? slug)}</option>`).join("")}</select></div>`,
+<div class="form-group"><label>${esc(t("Hyper.Skill"))}</label><select name="skill">${optionsFor("")}</select></div>`,
+            render: (_event, dialog) => {
+                const root = dialog.element ?? dialog;
+                const creature = root.querySelector?.('[name="creature"]');
+                const skill = root.querySelector?.('[name="skill"]');
+                creature?.addEventListener("change", () => {
+                    if (skill) skill.innerHTML = optionsFor(creature.value);
+                });
+            },
             buttons: [
                 { action: "go", label: t("Hyper.Roll"), default: true, callback: (_e, button) => ({ creature: button.form.querySelector('[name="creature"]').value, skill: button.form.querySelector('[name="skill"]').value }) },
                 { action: "stop", label: t("Hyper.Done"), callback: () => null },
@@ -1002,8 +1010,7 @@ async function trueHypercognition(bard) {
         });
         if (!answer?.skill) return i;
         const target = answer.creature ? fromUuidSync(answer.creature) : null;
-        if (action?.use) await action.use({ actors: [bard], statistic: answer.skill, target: target?.object ?? target?.actor ?? undefined }).catch((err) => warn("Recall Knowledge", err));
-        else await bard.skills?.[answer.skill]?.roll?.({ extraRollOptions: ["action:recall-knowledge"] });
+        await Promise.resolve(rollRecall(bard, answer.skill, target)).catch((err) => warn("Recall Knowledge", err));
     }
     return 5;
 }
@@ -1066,4 +1073,4 @@ export function renderCard(message, html) {
     renderJoke(message, html);
 }
 
-export const _test = { spellshapesOf, affectedBy, coneFor, masqueradeRule, readingFacts, extendComposition, versatileSignature, polymath, isBard, degreeOf, oneActionCompositionCantrips, followUp, onCast, askArea, jokeSaved, bestialSnarling, heltsSpelldance, combatReading, misdirectFeint, roundKey };
+export const _test = { spellshapesOf, affectedBy, coneFor, masqueradeRule, readingFacts, extendComposition, versatileSignature, polymath, isBard, degreeOf, oneActionCompositionCantrips, followUp, onCast, askArea, jokeSaved, bestialSnarling, heltsSpelldance, combatReading, misdirectFeint, roundKey, trueHypercognition };
