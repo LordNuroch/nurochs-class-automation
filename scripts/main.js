@@ -451,6 +451,8 @@ Hooks.once("ready", () => {
             const effect = selfEffectFor ? await Promise.resolve(selfEffectFor(message)).catch((err) => warn("Self-effect", err)) : null;
             if (effect) message._pncaSelfEffect = effect;
         }
+        // every Recall Knowledge at a creature counts (Rapid Assessment, True Hypercognition show the count)
+        if (isActiveGM()) await Core.onRecallMessage(message).catch((err) => warn("Recall Knowledge count", err));
         for (const c of activeClasses()) {
             if (userId === game.user.id) await c.onCreateMine?.(message);
             if (isActiveGM()) await c.onCreateGM?.(message);

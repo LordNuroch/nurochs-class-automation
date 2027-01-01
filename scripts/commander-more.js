@@ -16,7 +16,7 @@
  * - Bloody Guillotine: enemies who can see a creature it kills save against being sickened.
  */
 
-import { MOD, warn, esc, isActiveGM, ctxOf, tokenOf, distanceBetween, roundKey, isEnemyOf, onAsk, onGM, askOwner, asGM, applyRoll, damageRollClass, postNote, recallSkillsFor, recallAll } from "./core.js";
+import { MOD, warn, esc, isActiveGM, ctxOf, tokenOf, distanceBetween, roundKey, isEnemyOf, onAsk, onGM, askOwner, asGM, applyRoll, damageRollClass, postNote, recallSkillsFor, recallAll, recallCountOf } from "./core.js";
 import { internals as C, startSaves, isTactic, isCommander, squadOf } from "./commander.js";
 
 const t = (key, data) => (data ? game.i18n.format(`${MOD}.Commander.${key}`, data) : game.i18n.localize(`${MOD}.Commander.${key}`));
@@ -161,9 +161,19 @@ export async function onInitiative(message) {
     if (on("cmdAdaptive") && C.hasFeat(commander, "adaptive-stratagem")) await adaptiveStratagem(commander).catch((err) => warn("Adaptive Stratagem", err));
 }
 
+/** Enemies in this encounter (the initiative tracker) the commander can see: not hidden, undetected or defeated */
 function visibleEnemies(commander) {
     const hiddenSlugs = ["hidden", "undetected", "unnoticed"];
-    return (canvas?.scene?.tokens ?? []).filter((tok) => tok.actor && !tok.hidden && isEnemyOf(commander, tok.actor) && !hiddenSlugs.some((s) => tok.actor.hasCondition?.(s)));
+    const combat = game.combat;
+    if (!combat) return [];
+    const out = [];
+    for (const c of combat.combatants?.contents ?? [...(combat.combatants ?? [])]) {
+        const tok = c.token ?? (c.tokenId ? canvas?.scene?.tokens?.get?.(c.tokenId) : null);
+        if (!tok?.actor || c.defeated || c.hidden || tok.hidden) continue;
+        if (!isEnemyOf(commander, tok.actor) || hiddenSlugs.some((s) => tok.actor.hasCondition?.(s))) continue;
+        if (!out.includes(tok)) out.push(tok);
+    }
+    return out;
 }
 
 async function rapidAssessment(commander) {
@@ -174,7 +184,7 @@ async function rapidAssessment(commander) {
         const sign = (n) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
         return recallSkillsFor(commander, fromUuidSync(uuid)?.actor).list.map((x) => `${x.label} (${sign(x.mod)})`).join(", ");
     };
-    const enemyOptions = enemies.map((tok) => `<option value="${esc(tok.uuid)}">${esc(tok.name)}</option>`).join("");
+    const enemyOptions = enemies.map((tok) => `<option value="${esc(tok.uuid)}">${esc(tok.name)}${recallCountOf(tok.actor, commander) ? ` (${esc(t("Rapid.Count", { n: recallCountOf(tok.actor, commander) }))})` : ""}</option>`).join("");
     const answer = await DialogV2()?.wait({
         window: { title: t("Rapid.Title"), icon: "fa-solid fa-magnifying-glass" },
         content: `<p>${esc(t("Rapid.Intro"))}</p>

@@ -66,6 +66,17 @@ button.use-action.pnca-overflow-warning { box-shadow: 0 0 0 2px var(--color-leve
 .pnca-call-foot .nga-save-button, .pnca-joke-foot .nga-save-button { width: auto; padding: 0 0.6em; }
 .pnca-drop { margin-top: 0.5em; padding: 0.8em; border: 1px dashed var(--color-border-light-2, #999); border-radius: 4px; text-align: center; font-size: 0.9em; }
 
-/* Recall Knowledge table: the best identifying result */
-.pnca-recall-card tr.pnca-recall-best td { font-weight: 700; background: rgba(46, 125, 50, 0.12); }
-.pnca-recall-card tr.pnca-recall-best td:first-child { box-shadow: inset 3px 0 0 rgba(46, 125, 50, 0.7); }
+/* Recall Knowledge card: the shared list rows, without the picture column */
+/* on its own parchment panel: readable whatever the chat theme */
+.pnca-recall-card { margin: 0; padding: 0.45em 0.5em 0.5em; border: 1px solid var(--nga-line); border-radius: 4px; background: var(--nga-row-a); color: var(--nga-ink); }
+.pnca-recall-card .nga-saves-head h3 { color: var(--nga-ink); }
+.pnca-recall-card .nga-saves-list { background: var(--nga-row-b); }
+.pnca-recall-card .nga-save-line { grid-template-columns: minmax(0, 1fr) auto; }
+.pnca-recall-card .nga-save-tag .nga-save-quiet { margin-left: 0.2em; }
+.pnca-recall-card .nga-saves-list > .nga-save-row.pnca-recall-best { box-shadow: inset 3px 0 0 #1f7a33; }
+.pnca-recall-best-tag { font-size: 0.75em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #1f7a33; }
+.pnca-recall-die { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.35em; margin: 0 0 0.35em; font-size: 0.85em; color: var(--nga-muted); }
+.pnca-recall-d20 { font-size: 1.3em; color: var(--nga-ink); }
+.pnca-recall-d20.nat20 { color: #1f7a33; }
+.pnca-recall-d20.nat1 { color: #9e1c1c; }
+.pnca-recall-card .nga-saves-head .nga-saves-meta { order: 3; flex-basis: 100%; }

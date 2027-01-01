@@ -1327,45 +1327,88 @@ export function recallSkillsFor(actor, target = null) {
 const rt = (key, data) => (data ? game.i18n.format(`${MOD}.Recall.${key}`, data) : game.i18n.localize(`${MOD}.Recall.${key}`));
 const RK_DEGREES = ["criticalFailure", "failure", "success", "criticalSuccess"];
 
-/** One skill's Recall Knowledge, rolled without a card of its own: { slug, label, lore, die, value, dc, success, modifiers } */
-async function rollRecallSkill(actor, entry, dc) {
+/**
+ * One skill's Recall Knowledge result for a d20 already rolled: its full modifier for this check (with the options a
+ * Recall Knowledge check has, so feats and effects that change it still count) added to the die.
+ * { slug, label, lore, die, value, dc, success, modifiers }
+ */
+function recallSkillResult(actor, entry, die, dc, targetActor) {
     const stat = actor?.skills?.[entry.slug];
-    if (!stat?.roll) return null;
-    let captured = null;
-    const roll = await stat.roll({
-        ...(Number.isFinite(dc) ? { dc: { value: dc, visible: false } } : {}),
-        skipDialog: true,
-        createMessage: false,
-        extraRollOptions: ["secret", "action:recall-knowledge", `action:recall-knowledge:${entry.slug}`],
-        callback: (r, success, message) => {
-            captured = { roll: r, success, flags: message?.flags?.pf2e ?? {} };
-        },
-    });
-    const r = captured?.roll ?? roll;
-    if (!r) return null;
-    const success = Number.isFinite(dc) ? captured?.success ?? (typeof r.degreeOfSuccess === "number" ? RK_DEGREES[r.degreeOfSuccess] : null) : null;
-    return {
-        slug: entry.slug, label: entry.label, lore: entry.lore, dc: Number.isFinite(dc) ? dc : null, success,
-        die: r.dice?.[0]?.total ?? r.terms?.[0]?.total ?? null, value: r.total,
-        modifiers: (captured?.flags?.modifiers ?? []).filter((m) => m.enabled !== false).map((m) => ({ label: m.label, modifier: m.modifier, type: m.type ?? null })),
-    };
+    if (!stat) return null;
+    const options = ["secret", "action:recall-knowledge", `action:recall-knowledge:${entry.slug}`];
+    let check = stat.check ?? null;
+    try {
+        check = stat.withRollOptions?.({ extraRollOptions: options, target: targetActor ?? null })?.check ?? check;
+    } catch {
+        /* the plain statistic */
+    }
+    const mod = Number(check?.mod ?? stat.mod ?? stat.totalModifier) || 0;
+    const value = die + mod;
+    let success = null;
+    if (Number.isFinite(dc)) {
+        let degree = value >= dc + 10 ? 3 : value >= dc ? 2 : value <= dc - 10 ? 0 : 1;
+        if (die === 20) degree = Math.min(3, degree + 1);
+        else if (die === 1) degree = Math.max(0, degree - 1);
+        success = RK_DEGREES[degree];
+    }
+    const modifiers = (check?.modifiers ?? []).filter((m) => m.enabled !== false && !m.ignored).map((m) => ({ label: m.label, modifier: m.modifier ?? m.value, type: m.type ?? null }));
+    return { slug: entry.slug, label: entry.label, lore: entry.lore, dc: Number.isFinite(dc) ? dc : null, success, die, value, mod, modifiers };
 }
 
-/** The table the GM sees: one row per skill, the best result marked */
-export function recallTableHtml({ actorName, targetName, rows, loreNote }) {
+/** How many times this character has recalled knowledge about this creature (kept on the creature) */
+export function recallCountOf(targetActor, roller) {
+    return Number(targetActor?.flags?.[MOD]?.recallCount?.[roller?.id]) || 0;
+}
+
+/** GM: one more Recall Knowledge about this creature by this character; resolves to the new count */
+onGM("pncaRecallCount", async ({ target, roller }) => {
+    const doc = fromUuidSync(target);
+    const targetActor = doc?.actor ?? doc;
+    const who = fromUuidSync(roller);
+    if (!targetActor?.setFlag || !who) return null;
+    const count = recallCountOf(targetActor, who) + 1;
+    await targetActor.setFlag(MOD, `recallCount.${who.id}`, count);
+    return count;
+});
+
+/** GM: an ordinary Recall Knowledge roll at a creature counts too */
+export async function onRecallMessage(message) {
+    const ctx = message?.flags?.pf2e?.context;
+    if (!ctx || ctx.isReroll || ctx.type !== "skill-check" || !(ctx.options ?? []).includes("action:recall-knowledge")) return;
+    if (message.flags?.[MOD]?.recall) return;
+    const target = ctx.target?.token ?? null;
+    const roller = message.actor;
+    if (!target || !roller) return;
+    await asGM({ action: "pncaRecallCount", target, roller: roller.uuid });
+}
+
+/**
+ * The card the GM sees: one row per skill in the shared list style (the Saves list's), the best identifying result
+ * marked. Rows, not a table: the chat sidebar is narrow and themes restyle tables in chat.
+ */
+export function recallTableHtml({ actorName, targetName, rows, loreNote, die = null, attempt = null }) {
     const engine = globalThis.NurochEngine;
     const label = (d) => engine?.degreeLabel?.(d) ?? d;
     const rank = (r) => (r.success ? RK_DEGREES.indexOf(r.success) * 1000 : 0) + (Number(r.value) || 0);
     const best = [...rows].filter((r) => !r.lore).sort((a, b) => rank(b) - rank(a))[0] ?? null;
-    const body = rows.map((r) => {
+    const items = rows.map((r) => {
         const tip = engine?.breakdownHtml ? engine.breakdownHtml(r, { title: r.label, showDc: r.dc !== null }) : "";
-        const result = r.success ? `<span class="nga-chip nga-chip-${esc(r.success)}">${esc(label(r.success))}</span>` : `<span class="nga-save-quiet">${esc(rt("NoDc"))}</span>`;
-        return `<tr class="${r === best ? "pnca-recall-best" : ""}"><td><strong>${esc(r.label)}</strong>${r.lore && !/\blore\b/i.test(r.label) ? ` <span class="nga-save-quiet">${esc(rt("Lore"))}</span>` : ""}</td><td class="nga-num">${Number(r.die) || "—"}</td><td class="nga-num"><span class="nga-total" tabindex="0" data-tooltip-html="${esc(tip)}" data-tooltip-direction="LEFT">${Number(r.value)}</span></td><td class="nga-num">${r.dc ?? "—"}</td><td>${result}</td></tr>`;
+        const chip = r.success ? `<span class="nga-chip nga-chip-${esc(r.success)}">${esc(label(r.success))}</span>` : `<span class="nga-save-quiet">${esc(rt("NoDc"))}</span>`;
+        const loreTag = r.lore && !/\blore\b/i.test(r.label) ? ` <span class="nga-save-quiet">${esc(rt("Lore"))}</span>` : "";
+        const bestTag = r === best ? ` <span class="pnca-recall-best-tag">${esc(rt("Best"))}</span>` : "";
+        const sign = (n) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
+        const detail = [Number.isFinite(r.mod) ? sign(r.mod) : `d20 ${Number(r.die) || "—"}`, r.dc !== null ? `DC ${r.dc}` : null].filter(Boolean).join(" · ");
+        return `<li class="nga-save-row${r === best ? " pnca-recall-best" : ""}">
+<div class="nga-save-line"><div class="nga-save-who"><strong class="nga-save-name">${esc(r.label)}${loreTag}</strong><div class="nga-save-tag">${chip}${bestTag}<span class="nga-save-quiet">${esc(detail)}</span></div></div><div class="nga-save-total"><span class="nga-total" tabindex="0" data-tooltip-html="${esc(tip)}" data-tooltip-direction="LEFT">${Number(r.value)}</span></div></div>
+</li>`;
     }).join("");
-    const title = targetName ? rt("CardTitle", { name: actorName, target: targetName }) : rt("CardTitleAny", { name: actorName });
-    return `<div class="nga-secret-card pnca-recall-card"><header class="nga-secret-head"><div><div class="nga-secret-title">${esc(title)}</div></div><span class="nga-secret-badge"><i class="fa-solid fa-eye-slash"></i> ${esc(rt("GmOnly"))}</span></header>
-<table class="nga-secret-table"><thead><tr><th>${esc(rt("Skill"))}</th><th class="nga-num">d20</th><th class="nga-num">${esc(rt("Total"))}</th><th class="nga-num">DC</th><th>${esc(rt("Result"))}</th></tr></thead><tbody>${body}</tbody></table>
-<p class="nga-secret-foot">${esc(loreNote ? `${rt("Foot")} ${loreNote}` : rt("Foot"))}</p></div>`;
+    const meta = [targetName ? rt("Meta", { name: actorName, target: targetName }) : actorName, attempt ? rt("Attempt", { n: attempt }) : null].filter(Boolean).join(" · ");
+    const dieLine = Number.isFinite(die)
+        ? `<div class="pnca-recall-die"><span>${esc(rt("OneDie"))}</span> <strong class="pnca-recall-d20${die === 20 ? " nat20" : die === 1 ? " nat1" : ""}">${die}</strong></div>`
+        : "";
+    return `<section class="nga-saves pnca-recall-card"><header class="nga-saves-head"><h3>${esc(rt("Heading"))}</h3><span class="nga-saves-meta">${esc(meta)}</span><span class="nga-head-tools"><span class="nga-secret-badge"><i class="fa-solid fa-eye-slash"></i> ${esc(rt("GmOnly"))}</span></span></header>
+${dieLine}<ul class="nga-saves-list">${items}</ul>
+<p class="nga-saves-extra-note">${esc(loreNote ? `${rt("Foot")} ${loreNote}` : rt("Foot"))}</p></section>`;
 }
 
 /**
@@ -1384,20 +1427,31 @@ export async function recallAll(actor, target = null) {
     const standard = Number(ids?.standard?.dc);
     const loreDc = Number(ids?.lore?.[0]?.dc);
     const specificDc = Number(ids?.lore?.[1]?.dc);
+    // one d20 for the check; each skill adds its own modifier to it
+    const d20 = await new Roll("1d20").evaluate();
+    const die = Number(d20.total) || Number(d20.dice?.[0]?.total) || 1;
     const rows = [];
     for (const entry of list) {
         const dc = !targetActor ? NaN : entry.lore ? loreDc : standard;
-        const row = await rollRecallSkill(actor, entry, dc);
+        const row = recallSkillResult(actor, entry, die, dc, targetActor);
         if (row) rows.push(row);
     }
     if (!rows.length) return null;
+    // the die goes to the GM's screen only (a secret check), with Dice So Nice when it's on
+    const gmIds = game.users.filter((u) => u.isGM).map((u) => u.id);
+    try {
+        await game.dice3d?.showForRoll?.(d20, game.user, true, gmIds, !game.user.isGM);
+    } catch {
+        /* no 3D dice */
+    }
+    const attempt = target ? Number(await asGM({ action: "pncaRecallCount", target: target.uuid, roller: actor.uuid }).catch(() => null)) || recallCountOf(targetActor, actor) + 1 : null;
     const loreNote = rows.some((r) => r.lore) && Number.isFinite(specificDc) ? rt("LoreFoot", { dc: specificDc }) : "";
-    const gms = game.users.filter((u) => u.isGM).map((u) => u.id);
+    const gms = gmIds;
     const card = await ChatMessage.create({
         speaker: ChatMessage.getSpeaker?.({ actor }) ?? {},
-        content: recallTableHtml({ actorName: actor.name, targetName: target?.name ?? null, rows, loreNote }),
+        content: recallTableHtml({ actorName: actor.name, targetName: target?.name ?? null, rows, loreNote, die, attempt }),
         whisper: gms,
-        flags: { [MOD]: { recall: { actor: actor.uuid, target: target?.uuid ?? null, rows }, display: true } },
+        flags: { [MOD]: { recall: { actor: actor.uuid, target: target?.uuid ?? null, rows, die, attempt }, display: true } },
     });
     // the player knows they rolled, not how it went
     const owners = game.users.filter((u) => !u.isGM && actor.testUserPermission?.(u, "OWNER")).map((u) => u.id);

@@ -19,7 +19,7 @@
  * True Hypercognition.
  */
 
-import { MOD, warn, esc, isActiveGM, ctxOf, tokenOf, distanceBetween, isEnemyOf, onAsk, onGM, askOwner, asGM, postNote, addCondition, conditionUuid, effectContext, addEffectFromUuid, roundKey, recallSkillsFor, recallAll } from "./core.js";
+import { MOD, warn, esc, isActiveGM, ctxOf, tokenOf, distanceBetween, isEnemyOf, onAsk, onGM, askOwner, asGM, postNote, addCondition, conditionUuid, effectContext, addEffectFromUuid, roundKey, recallSkillsFor, recallAll, recallCountOf } from "./core.js";
 import { hasFeat, slugOf, spellOf, isSpellCastMessage } from "./necromancer.js";
 
 const GEN = "nurochs-general-automations";
@@ -993,7 +993,7 @@ async function trueHypercognition(bard) {
         const answer = await wait({
             window: { title: t("Hyper.Title", { n: i + 1 }), icon: "fa-solid fa-brain" },
             content: `<p>${esc(t("Hyper.Intro", { n: i + 1 }))}</p>
-<div class="form-group"><label>${esc(t("Hyper.Creature"))}</label><select name="creature"><option value="">${esc(t("Hyper.Anything"))}</option>${enemies.map((tk) => `<option value="${esc(tk.uuid)}">${esc(visibleName(tk))}</option>`).join("")}</select></div>
+<div class="form-group"><label>${esc(t("Hyper.Creature"))}</label><select name="creature"><option value="">${esc(t("Hyper.Anything"))}</option>${enemies.map((tk) => `<option value="${esc(tk.uuid)}">${esc(visibleName(tk))}${recallCountOf(tk.actor, bard) ? ` (${esc(t("Hyper.Count", { n: recallCountOf(tk.actor, bard) }))})` : ""}</option>`).join("")}</select></div>
 <div class="pnca-note"><p><strong>${esc(t("Hyper.Rolls"))}</strong> <span class="pnca-recall-skills">${esc(skillsFor(""))}</span></p></div>`,
             render: (_event, dialog) => {
                 const root = dialog.element ?? dialog;

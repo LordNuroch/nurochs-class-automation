@@ -413,13 +413,16 @@ Insta-Ballista, they also tick its crew. Using a tactic that isn't prepared asks
 
 **When the commander rolls initiative (1.14.0).**
 
-- **Rapid Assessment:** pick a creature you can see, and Recall Knowledge is rolled with every skill that can identify
-  it (its traits decide: Religion for undead, Arcana or Crafting for constructs…) and every Lore you have; the window
-  lists them, and the list changes when you pick another creature. A creature with no identifying trait gets the usual
-  knowledge skills. All the rolls are secret and go on one table only the GM sees (skill, d20, total with its breakdown
-  on hover, DC, result), with the best identifying result marked; Lores roll against the easier Lore DC, and the foot
-  gives the DC for a very specific Lore. You get a note that the GM has the results. The best identifying result goes
-  through the Recall Knowledge rules (Monster Hunter, Known Weaknesses). (1.17.0)
+- **Rapid Assessment:** pick an enemy in the encounter (in initiative, not defeated or hidden) that you can see; the
+  window lists the skills that will be used and how many times you've recalled knowledge about each creature. One
+  secret d20 is rolled, and each skill that can identify the creature (its traits decide: Religion for undead, Arcana or
+  Crafting for constructs…) and each of your Lores adds its own modifier to it, with everything that changes a Recall
+  Knowledge check counted. A creature with no identifying trait gets the usual knowledge skills. The results go on one
+  card only the GM sees: the die, then a row per skill (result, modifier, DC, total with its breakdown on hover), the
+  best identifying result marked, and which attempt this is on the creature. Lores roll against the easier Lore DC,
+  and the foot gives the DC for a very specific Lore. You get a note that the GM has the results. The best identifying
+  result goes through the Recall Knowledge rules (Monster Hunter, Known Weaknesses). The tally also counts ordinary
+  Recall Knowledge rolls at a creature, per character. (1.18.0)
 - **Adaptive Stratagem:** swap one prepared expert, mobility or offensive tactic for another in your folio.
 
 **More tactics (1.14.0).**
@@ -562,7 +565,7 @@ just before the composition.
 - **Helt's Spelldance:** one Performance check against every observer's Perception DC. Those you beat don't react to
   your Strides this turn (Reaction Automation), those you critically beat take its –1 to saves, then 10 minutes' immunity.
 - **True Hypercognition:** up to five Recall Knowledge checks in a row, each about a creature you pick (or something
-  else). As with Rapid Assessment, each check rolls every skill that applies and your Lores, on one GM table per check;
+  else). As with Rapid Assessment, each check is one d20 with every skill that applies and your Lores, on one GM card per check;
   "something else" rolls the usual knowledge skills with no DC, for the GM to judge.
 - **Martial Performance** (since 1.10.0): your Strike extends Courageous Anthem.
 

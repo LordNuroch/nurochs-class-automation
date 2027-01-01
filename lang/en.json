@@ -843,7 +843,8 @@
                 "Creature": "Creature",
                 "LoreNote": "The results go on one table only the GM sees; the GM decides whether a Lore fits.",
                 "Roll": "Recall Knowledge",
-                "Rolls": "Rolls:"
+                "Rolls": "Rolls:",
+                "Count": "recalled {n}×"
             },
             "Adaptive": {
                 "Title": "Adaptive Stratagem",
@@ -1177,7 +1178,8 @@
                 "Anything": "Something else",
                 "Roll": "Recall Knowledge",
                 "Done": "That's all",
-                "Rolls": "Rolls:"
+                "Rolls": "Rolls:",
+                "Count": "recalled {n}×"
             }
         },
         "SettingsWindow": {
@@ -1206,10 +1208,15 @@
             "Result": "Result",
             "Lore": "Lore",
             "NoDc": "no DC: your call",
-            "Foot": "Every skill that applies was rolled in secret; the best identifying result is marked. A Lore counts if it fits the creature (Lores use the easier Lore DC). Hover a total for its breakdown.",
+            "Foot": "Rolled in secret: one d20, with each skill's modifier. A Lore counts if it fits (Lores use the easier Lore DC). Hover a total for its breakdown.",
             "LoreFoot": "A very specific Lore is DC {dc}.",
-            "PlayerNote": "{name} recalls what they know about {target} ({n} skills rolled in secret). The GM has the results.",
-            "PlayerNoteAny": "{name} recalls what they know ({n} skills rolled in secret). The GM has the results."
+            "PlayerNote": "{name} recalls what they know about {target} (rolled in secret). The GM has the results.",
+            "PlayerNoteAny": "{name} recalls what they know (rolled in secret). The GM has the results.",
+            "Heading": "Recall Knowledge",
+            "Meta": "{name} about {target}",
+            "Best": "best",
+            "OneDie": "One d20 for every skill:",
+            "Attempt": "attempt #{n}"
         }
     }
 }
