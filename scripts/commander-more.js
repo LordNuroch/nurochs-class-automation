@@ -16,7 +16,7 @@
  * - Bloody Guillotine: enemies who can see a creature it kills save against being sickened.
  */
 
-import { MOD, warn, esc, isActiveGM, ctxOf, tokenOf, distanceBetween, roundKey, isEnemyOf, onAsk, onGM, askOwner, asGM, applyRoll, damageRollClass, postNote, recallSkillsFor, recallOptionsHtml, rollRecall } from "./core.js";
+import { MOD, warn, esc, isActiveGM, ctxOf, tokenOf, distanceBetween, roundKey, isEnemyOf, onAsk, onGM, askOwner, asGM, applyRoll, damageRollClass, postNote, recallSkillsFor, recallAll } from "./core.js";
 import { internals as C, startSaves, isTactic, isCommander, squadOf } from "./commander.js";
 
 const t = (key, data) => (data ? game.i18n.format(`${MOD}.Commander.${key}`, data) : game.i18n.localize(`${MOD}.Commander.${key}`));
@@ -169,25 +169,27 @@ function visibleEnemies(commander) {
 async function rapidAssessment(commander) {
     const enemies = visibleEnemies(commander);
     if (!enemies.length) return;
-    // The skills follow the creature picked: only those that can identify it (and the commander's Lores)
-    const optionsFor = (uuid) => recallOptionsHtml(recallSkillsFor(commander, fromUuidSync(uuid)?.actor), { bestLabel: t("Rapid.Best") });
+    // Every skill that can identify the creature picked is rolled (and the commander's Lores): the list shows which
+    const skillsFor = (uuid) => {
+        const sign = (n) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
+        return recallSkillsFor(commander, fromUuidSync(uuid)?.actor).list.map((x) => `${x.label} (${sign(x.mod)})`).join(", ");
+    };
     const enemyOptions = enemies.map((tok) => `<option value="${esc(tok.uuid)}">${esc(tok.name)}</option>`).join("");
     const answer = await DialogV2()?.wait({
         window: { title: t("Rapid.Title"), icon: "fa-solid fa-magnifying-glass" },
         content: `<p>${esc(t("Rapid.Intro"))}</p>
 <div class="form-group"><label>${esc(t("Rapid.Creature"))}</label><select name="creature">${enemyOptions}</select></div>
-<div class="form-group"><label>${esc(t("Rapid.Skill"))}</label><select name="skill">${optionsFor(enemies[0].uuid)}</select></div>
-<div class="pnca-note"><p>${esc(t("Rapid.LoreNote"))}</p></div>`,
+<div class="pnca-note"><p><strong>${esc(t("Rapid.Rolls"))}</strong> <span class="pnca-recall-skills">${esc(skillsFor(enemies[0].uuid))}</span></p><p>${esc(t("Rapid.LoreNote"))}</p></div>`,
         render: (_event, dialog) => {
             const root = dialog.element ?? dialog;
             const creature = root.querySelector?.('[name="creature"]');
-            const skill = root.querySelector?.('[name="skill"]');
+            const skills = root.querySelector?.(".pnca-recall-skills");
             creature?.addEventListener("change", () => {
-                if (skill) skill.innerHTML = optionsFor(creature.value);
+                if (skills) skills.textContent = skillsFor(creature.value);
             });
         },
         buttons: [
-            { action: "go", label: t("Rapid.Roll"), default: true, callback: (_e, button) => ({ creature: button.form.querySelector('[name="creature"]').value, skill: button.form.querySelector('[name="skill"]').value }) },
+            { action: "go", label: t("Rapid.Roll"), default: true, callback: (_e, button) => ({ creature: button.form.querySelector('[name="creature"]').value }) },
             { action: "skip", label: t("Squad.NotNow"), callback: () => null },
         ],
         rejectClose: false,
@@ -196,15 +198,12 @@ async function rapidAssessment(commander) {
     if (!answer?.creature) return;
     const target = fromUuidSync(answer.creature);
     if (!target) return;
-    // Without a choice: the best of the skills that identify it
-    const skill = answer.skill || recallSkillsFor(commander, target.actor).best;
-    if (!skill) return;
     try {
         target.object?.setTarget?.(true, { releaseOthers: true, groupSelection: false });
     } catch {
         /* the map isn't open */
     }
-    await rollRecall(commander, skill, target);
+    await recallAll(commander, target);
 }
 
 async function adaptiveStratagem(commander) {

@@ -839,12 +839,11 @@
             },
             "Rapid": {
                 "Title": "Rapid Assessment",
-                "Intro": "Recall Knowledge about one creature you can see.",
+                "Intro": "Recall Knowledge about one creature you can see, with every skill that can identify it and your Lores.",
                 "Creature": "Creature",
-                "Skill": "Skill",
-                "Best": "Your best skill that identifies it",
-                "LoreNote": "Only skills that can identify the creature are listed, plus your Lores (the GM decides whether a Lore fits).",
-                "Roll": "Recall Knowledge"
+                "LoreNote": "The results go on one table only the GM sees; the GM decides whether a Lore fits.",
+                "Roll": "Recall Knowledge",
+                "Rolls": "Rolls:"
             },
             "Adaptive": {
                 "Title": "Adaptive Stratagem",
@@ -1173,12 +1172,12 @@
             },
             "Hyper": {
                 "Title": "True Hypercognition ({n} of 5)",
-                "Intro": "Recall Knowledge {n} of 5.",
+                "Intro": "Recall Knowledge {n} of 5, with every skill that applies and your Lores.",
                 "Creature": "About",
                 "Anything": "Something else",
-                "Skill": "Skill",
                 "Roll": "Recall Knowledge",
-                "Done": "That's all"
+                "Done": "That's all",
+                "Rolls": "Rolls:"
             }
         },
         "SettingsWindow": {
@@ -1197,6 +1196,20 @@
                 "necromancer": "Necromancer",
                 "sorcerer": "Sorcerer"
             }
+        },
+        "Recall": {
+            "CardTitle": "Recall Knowledge: {name} about {target}",
+            "CardTitleAny": "Recall Knowledge: {name}",
+            "GmOnly": "GM only",
+            "Skill": "Skill",
+            "Total": "Total",
+            "Result": "Result",
+            "Lore": "Lore",
+            "NoDc": "no DC: your call",
+            "Foot": "Every skill that applies was rolled in secret; the best identifying result is marked. A Lore counts if it fits the creature (Lores use the easier Lore DC). Hover a total for its breakdown.",
+            "LoreFoot": "A very specific Lore is DC {dc}.",
+            "PlayerNote": "{name} recalls what they know about {target} ({n} skills rolled in secret). The GM has the results.",
+            "PlayerNoteAny": "{name} recalls what they know ({n} skills rolled in secret). The GM has the results."
         }
     }
 }

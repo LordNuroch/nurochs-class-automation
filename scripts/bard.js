@@ -19,7 +19,7 @@
  * True Hypercognition.
  */
 
-import { MOD, warn, esc, isActiveGM, ctxOf, tokenOf, distanceBetween, isEnemyOf, onAsk, onGM, askOwner, asGM, postNote, addCondition, conditionUuid, effectContext, addEffectFromUuid, roundKey, recallSkillsFor, recallOptionsHtml, rollRecall } from "./core.js";
+import { MOD, warn, esc, isActiveGM, ctxOf, tokenOf, distanceBetween, isEnemyOf, onAsk, onGM, askOwner, asGM, postNote, addCondition, conditionUuid, effectContext, addEffectFromUuid, roundKey, recallSkillsFor, recallAll } from "./core.js";
 import { hasFeat, slugOf, spellOf, isSpellCastMessage } from "./necromancer.js";
 
 const GEN = "nurochs-general-automations";
@@ -984,33 +984,33 @@ onGM("bardSpelldance", async ({ bard, item, beaten, crits }) => {
     return true;
 });
 
-/** True Hypercognition: up to five Recall Knowledge checks */
+/** True Hypercognition: up to five Recall Knowledge checks, each with every skill that applies */
 async function trueHypercognition(bard) {
+    const sign = (n) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
+    const skillsFor = (uuid) => recallSkillsFor(bard, uuid ? fromUuidSync(uuid)?.actor : null).list.map((x) => `${x.label} (${sign(x.mod)})`).join(", ");
     for (let i = 0; i < 5; i++) {
         const enemies = (canvas?.scene?.tokens ?? []).filter((tk) => tk.actor && !tk.hidden && tk.actor !== bard);
-        // the skills follow the creature picked (only those that identify it, and the bard's Lores)
-        const optionsFor = (uuid) => recallOptionsHtml(recallSkillsFor(bard, uuid ? fromUuidSync(uuid)?.actor : null));
         const answer = await wait({
             window: { title: t("Hyper.Title", { n: i + 1 }), icon: "fa-solid fa-brain" },
             content: `<p>${esc(t("Hyper.Intro", { n: i + 1 }))}</p>
 <div class="form-group"><label>${esc(t("Hyper.Creature"))}</label><select name="creature"><option value="">${esc(t("Hyper.Anything"))}</option>${enemies.map((tk) => `<option value="${esc(tk.uuid)}">${esc(visibleName(tk))}</option>`).join("")}</select></div>
-<div class="form-group"><label>${esc(t("Hyper.Skill"))}</label><select name="skill">${optionsFor("")}</select></div>`,
+<div class="pnca-note"><p><strong>${esc(t("Hyper.Rolls"))}</strong> <span class="pnca-recall-skills">${esc(skillsFor(""))}</span></p></div>`,
             render: (_event, dialog) => {
                 const root = dialog.element ?? dialog;
                 const creature = root.querySelector?.('[name="creature"]');
-                const skill = root.querySelector?.('[name="skill"]');
+                const skills = root.querySelector?.(".pnca-recall-skills");
                 creature?.addEventListener("change", () => {
-                    if (skill) skill.innerHTML = optionsFor(creature.value);
+                    if (skills) skills.textContent = skillsFor(creature.value);
                 });
             },
             buttons: [
-                { action: "go", label: t("Hyper.Roll"), default: true, callback: (_e, button) => ({ creature: button.form.querySelector('[name="creature"]').value, skill: button.form.querySelector('[name="skill"]').value }) },
+                { action: "go", label: t("Hyper.Roll"), default: true, callback: (_e, button) => ({ creature: button.form.querySelector('[name="creature"]').value }) },
                 { action: "stop", label: t("Hyper.Done"), callback: () => null },
             ],
         });
-        if (!answer?.skill) return i;
+        if (!answer) return i;
         const target = answer.creature ? fromUuidSync(answer.creature) : null;
-        await Promise.resolve(rollRecall(bard, answer.skill, target)).catch((err) => warn("Recall Knowledge", err));
+        await recallAll(bard, target).catch((err) => warn("Recall Knowledge", err));
     }
     return 5;
 }

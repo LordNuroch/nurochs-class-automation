@@ -1324,24 +1324,103 @@ export function recallSkillsFor(actor, target = null) {
     return { list, best };
 }
 
-/** `<option>`s for a skill picker: "Religion (+9)", Lores marked, the best first when asked */
-export function recallOptionsHtml({ list }, { bestLabel = null } = {}) {
-    const sign = (n) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
-    const opts = list.map((x) => `<option value="${esc(x.slug)}">${esc(x.label)} (${sign(x.mod)})</option>`).join("");
-    return (bestLabel ? `<option value="">${esc(bestLabel)}</option>` : "") + opts;
+const rt = (key, data) => (data ? game.i18n.format(`${MOD}.Recall.${key}`, data) : game.i18n.localize(`${MOD}.Recall.${key}`));
+const RK_DEGREES = ["criticalFailure", "failure", "success", "criticalSuccess"];
+
+/** One skill's Recall Knowledge, rolled without a card of its own: { slug, label, lore, die, value, dc, success, modifiers } */
+async function rollRecallSkill(actor, entry, dc) {
+    const stat = actor?.skills?.[entry.slug];
+    if (!stat?.roll) return null;
+    let captured = null;
+    const roll = await stat.roll({
+        ...(Number.isFinite(dc) ? { dc: { value: dc, visible: false } } : {}),
+        skipDialog: true,
+        createMessage: false,
+        extraRollOptions: ["secret", "action:recall-knowledge", `action:recall-knowledge:${entry.slug}`],
+        callback: (r, success, message) => {
+            captured = { roll: r, success, flags: message?.flags?.pf2e ?? {} };
+        },
+    });
+    const r = captured?.roll ?? roll;
+    if (!r) return null;
+    const success = Number.isFinite(dc) ? captured?.success ?? (typeof r.degreeOfSuccess === "number" ? RK_DEGREES[r.degreeOfSuccess] : null) : null;
+    return {
+        slug: entry.slug, label: entry.label, lore: entry.lore, dc: Number.isFinite(dc) ? dc : null, success,
+        die: r.dice?.[0]?.total ?? r.terms?.[0]?.total ?? null, value: r.total,
+        modifiers: (captured?.flags?.modifiers ?? []).filter((m) => m.enabled !== false).map((m) => ({ label: m.label, modifier: m.modifier, type: m.type ?? null })),
+    };
+}
+
+/** The table the GM sees: one row per skill, the best result marked */
+export function recallTableHtml({ actorName, targetName, rows, loreNote }) {
+    const engine = globalThis.NurochEngine;
+    const label = (d) => engine?.degreeLabel?.(d) ?? d;
+    const rank = (r) => (r.success ? RK_DEGREES.indexOf(r.success) * 1000 : 0) + (Number(r.value) || 0);
+    const best = [...rows].filter((r) => !r.lore).sort((a, b) => rank(b) - rank(a))[0] ?? null;
+    const body = rows.map((r) => {
+        const tip = engine?.breakdownHtml ? engine.breakdownHtml(r, { title: r.label, showDc: r.dc !== null }) : "";
+        const result = r.success ? `<span class="nga-chip nga-chip-${esc(r.success)}">${esc(label(r.success))}</span>` : `<span class="nga-save-quiet">${esc(rt("NoDc"))}</span>`;
+        return `<tr class="${r === best ? "pnca-recall-best" : ""}"><td><strong>${esc(r.label)}</strong>${r.lore && !/\blore\b/i.test(r.label) ? ` <span class="nga-save-quiet">${esc(rt("Lore"))}</span>` : ""}</td><td class="nga-num">${Number(r.die) || "—"}</td><td class="nga-num"><span class="nga-total" tabindex="0" data-tooltip-html="${esc(tip)}" data-tooltip-direction="LEFT">${Number(r.value)}</span></td><td class="nga-num">${r.dc ?? "—"}</td><td>${result}</td></tr>`;
+    }).join("");
+    const title = targetName ? rt("CardTitle", { name: actorName, target: targetName }) : rt("CardTitleAny", { name: actorName });
+    return `<div class="nga-secret-card pnca-recall-card"><header class="nga-secret-head"><div><div class="nga-secret-title">${esc(title)}</div></div><span class="nga-secret-badge"><i class="fa-solid fa-eye-slash"></i> ${esc(rt("GmOnly"))}</span></header>
+<table class="nga-secret-table"><thead><tr><th>${esc(rt("Skill"))}</th><th class="nga-num">d20</th><th class="nga-num">${esc(rt("Total"))}</th><th class="nga-num">DC</th><th>${esc(rt("Result"))}</th></tr></thead><tbody>${body}</tbody></table>
+<p class="nga-secret-foot">${esc(loreNote ? `${rt("Foot")} ${loreNote}` : rt("Foot"))}</p></div>`;
 }
 
 /**
- * Roll Recall Knowledge with the system's action. An identifying skill against an NPC gets the system's DC; a Lore
- * gets the easier Lore DC (the GM can adjust for a very specific Lore).
+ * Recall Knowledge with every skill that applies (the skills that identify the creature, and the roller's Lores),
+ * rolled in secret, on one table only the GM sees: the best identifying result is marked, and the GM picks what the
+ * creature learns (a Lore counts if it fits). Identifying skills use the system's DC for the creature, Lores the
+ * easier Lore DC (a very specific Lore is easier still: the foot says by how much). With no creature, the usual
+ * knowledge skills and the Lores, with no DC. The roller's player gets a note that the GM has the results, and the
+ * best identifying result goes through the rules for Recall Knowledge (Monster Hunter…).
  */
-export async function rollRecall(actor, skill, target = null) {
-    const targetActor = target?.actor ?? target ?? null;
-    const lore = !!actor?.skills?.[skill]?.lore;
-    const loreDc = lore ? targetActor?.identificationDCs?.lore?.[0]?.dc : null;
-    const action = game.pf2e?.actions?.get?.("recall-knowledge");
-    const options = { actors: [actor], statistic: skill, target: target?.object ?? target ?? undefined };
-    if (Number.isFinite(loreDc)) options.difficultyClass = { value: loreDc, visible: false };
-    if (action?.use) return action.use(options);
-    return actor?.skills?.[skill]?.roll?.({ extraRollOptions: ["action:recall-knowledge", `action:recall-knowledge:${skill}`], ...(Number.isFinite(loreDc) ? { dc: { value: loreDc, visible: false } } : {}) });
+export async function recallAll(actor, target = null) {
+    const targetActor = target?.actor ?? null;
+    const { list } = recallSkillsFor(actor, targetActor);
+    if (!list.length) return null;
+    const ids = targetActor?.identificationDCs ?? null;
+    const standard = Number(ids?.standard?.dc);
+    const loreDc = Number(ids?.lore?.[0]?.dc);
+    const specificDc = Number(ids?.lore?.[1]?.dc);
+    const rows = [];
+    for (const entry of list) {
+        const dc = !targetActor ? NaN : entry.lore ? loreDc : standard;
+        const row = await rollRecallSkill(actor, entry, dc);
+        if (row) rows.push(row);
+    }
+    if (!rows.length) return null;
+    const loreNote = rows.some((r) => r.lore) && Number.isFinite(specificDc) ? rt("LoreFoot", { dc: specificDc }) : "";
+    const gms = game.users.filter((u) => u.isGM).map((u) => u.id);
+    const card = await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker?.({ actor }) ?? {},
+        content: recallTableHtml({ actorName: actor.name, targetName: target?.name ?? null, rows, loreNote }),
+        whisper: gms,
+        flags: { [MOD]: { recall: { actor: actor.uuid, target: target?.uuid ?? null, rows }, display: true } },
+    });
+    // the player knows they rolled, not how it went
+    const owners = game.users.filter((u) => !u.isGM && actor.testUserPermission?.(u, "OWNER")).map((u) => u.id);
+    if (owners.length) {
+        await ChatMessage.create({
+            speaker: ChatMessage.getSpeaker?.({ actor }) ?? {},
+            content: `<div class="pnca-note"><p>${esc(target ? rt("PlayerNote", { name: actor.name, target: target.name, n: rows.length }) : rt("PlayerNoteAny", { name: actor.name, n: rows.length }))}</p></div>`,
+            whisper: [...new Set([...owners, ...gms])],
+            flags: { [MOD]: { display: true } },
+        });
+    }
+    const best = rows.filter((r) => !r.lore && r.success).sort((a, b) => RK_DEGREES.indexOf(b.success) - RK_DEGREES.indexOf(a.success))[0];
+    if (best && target) await asGM({ action: "pncaRecallRules", actor: actor.uuid, token: (actor.getActiveTokens?.(true, true)?.[0])?.uuid ?? null, target: target.uuid, degree: best.success }).catch(() => null);
+    return { card, rows };
 }
+
+/** GM: the rules that follow Recall Knowledge (Monster Hunter, Known Weaknesses…), for the best result */
+onGM("pncaRecallRules", async ({ actor, token, target, degree }) => {
+    const run = game.modules.get("nurochs-general-automations")?.api?.rules?.run;
+    if (!run) return false;
+    const self = fromUuidSync(actor);
+    const otherToken = fromUuidSync(target);
+    if (!self) return false;
+    await run("check", { self, selfToken: token ? fromUuidSync(token) : null, other: otherToken?.actor ?? null, otherToken, degree, names: ["recall-knowledge"] });
+    return true;
+});
