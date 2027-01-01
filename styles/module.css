@@ -68,7 +68,7 @@ button.use-action.pnca-overflow-warning { box-shadow: 0 0 0 2px var(--color-leve
 
 /* Recall Knowledge card: the shared list rows, without the picture column */
 /* on its own parchment panel: readable whatever the chat theme */
-.pnca-recall-card { margin: 0; padding: 0.45em 0.5em 0.5em; border: 1px solid var(--nga-line); border-radius: 4px; background: var(--nga-row-a); color: var(--nga-ink); }
+.pnca-recall-card { margin: 0; padding: 0.45em 0.5em 0.5em; border: 1px solid #b9a67e; border-radius: 4px; background: #dccfb1; color: var(--nga-ink); }
 .pnca-recall-card .nga-saves-head h3 { color: var(--nga-ink); }
 .pnca-recall-card .nga-saves-list { background: var(--nga-row-b); }
 .pnca-recall-card .nga-save-line { grid-template-columns: minmax(0, 1fr) auto; }
@@ -80,3 +80,16 @@ button.use-action.pnca-overflow-warning { box-shadow: 0 0 0 2px var(--color-leve
 .pnca-recall-d20.nat20 { color: #1f7a33; }
 .pnca-recall-d20.nat1 { color: #9e1c1c; }
 .pnca-recall-card .nga-saves-head .nga-saves-meta { order: 3; flex-basis: 100%; }
+.pnca-recall-attempt { margin-left: auto; align-self: center; padding: 0.1em 0.6em; border-radius: 999px; font-size: 1em; font-weight: 700; color: #fff; background: #5c5547; white-space: nowrap; }
+.pnca-recall-attempt.repeat { background: #a35a12; }
+.pnca-recall-lore { margin: 0 0 0.4em; padding: 0.25em 0.45em; border-left: 3px solid #1f7a33; background: rgba(255, 255, 255, 0.35); font-size: 0.95em; font-weight: 600; color: var(--nga-ink); }
+.pnca-recall-label { font-size: 0.78em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--nga-muted); margin: 0 0 0.2em; }
+.pnca-recall-feats { margin-top: 0.45em; display: flex; flex-wrap: wrap; gap: 0.25em; align-items: center; }
+.pnca-recall-feats .pnca-recall-label { flex-basis: 100%; }
+.pnca-recall-feat { font-size: 0.85em; padding: 0.05em 0.5em; border-radius: 4px; background: rgba(255, 255, 255, 0.5); border: 1px solid #b9a67e; cursor: help; }
+.pnca-recall-history { margin-top: 0.45em; }
+.pnca-recall-history ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.2em; font-size: 0.9em; }
+.pnca-recall-history li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em; }
+.pnca-recall-n { font-weight: 700; color: var(--nga-muted); }
+.pnca-recall-harder { font-size: 0.72em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #a35a12; cursor: help; }
+.pnca-recall-lore.pnca-recall-repeat { border-left-color: #a35a12; }

@@ -987,7 +987,7 @@ onGM("bardSpelldance", async ({ bard, item, beaten, crits }) => {
 /** True Hypercognition: up to five Recall Knowledge checks, each with every skill that applies */
 async function trueHypercognition(bard) {
     const sign = (n) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
-    const skillsFor = (uuid) => recallSkillsFor(bard, uuid ? fromUuidSync(uuid)?.actor : null).list.map((x) => `${x.label} (${sign(x.mod)})`).join(", ");
+    const skillsFor = (uuid) => recallSkillsFor(bard, uuid ? fromUuidSync(uuid)?.actor : null).list.map((x) => `${x.label} (${sign(x.mod)})${x.lessApplicable ? ` ${t("Hyper.Harder")}` : ""}`).join(", ");
     for (let i = 0; i < 5; i++) {
         const enemies = (canvas?.scene?.tokens ?? []).filter((tk) => tk.actor && !tk.hidden && tk.actor !== bard);
         const answer = await wait({

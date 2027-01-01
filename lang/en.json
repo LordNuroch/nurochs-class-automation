@@ -310,6 +310,14 @@
             "bardFeats": {
                 "name": "Bard: other feats",
                 "hint": "Bestial Snarling, Combat Reading (the GM's secret roll and what can be told), Infectious Joke, Misdirecting Composition, Helt's Spelldance and True Hypercognition. On by default."
+            },
+            "classRecallRepeatDc": {
+                "name": "Recall Knowledge: repeat attempts are harder",
+                "hint": "Rapid Assessment and True Hypercognition: each earlier Recall Knowledge attempt a character made on a creature (from the card or the sheet) makes the DCs one step harder on the creature's own scale."
+            },
+            "classRecallHarderSkills": {
+                "name": "Recall Knowledge: less-applicable skills",
+                "hint": "Rapid Assessment and True Hypercognition also roll the knowledge skills that don't usually identify the creature, at a DC one step harder, marked \"less applicable\". The best result is still chosen from the skills that do."
             }
         },
         "Chat": {
@@ -844,7 +852,8 @@
                 "LoreNote": "The results go on one table only the GM sees; the GM decides whether a Lore fits.",
                 "Roll": "Recall Knowledge",
                 "Rolls": "Rolls:",
-                "Count": "recalled {n}×"
+                "Count": "recalled {n}×",
+                "Harder": "[harder]"
             },
             "Adaptive": {
                 "Title": "Adaptive Stratagem",
@@ -1179,7 +1188,8 @@
                 "Roll": "Recall Knowledge",
                 "Done": "That's all",
                 "Rolls": "Rolls:",
-                "Count": "recalled {n}×"
+                "Count": "recalled {n}×",
+                "Harder": "[harder]"
             }
         },
         "SettingsWindow": {
@@ -1208,15 +1218,25 @@
             "Result": "Result",
             "Lore": "Lore",
             "NoDc": "no DC: your call",
-            "Foot": "Rolled in secret: one d20, with each skill's modifier. A Lore counts if it fits (Lores use the easier Lore DC). Hover a total for its breakdown.",
-            "LoreFoot": "A very specific Lore is DC {dc}.",
+            "Foot": "Rolled in secret: one d20, with each skill's modifier. A Lore counts if it fits. Hover a total for its breakdown.",
             "PlayerNote": "{name} recalls what they know about {target} (rolled in secret). The GM has the results.",
             "PlayerNoteAny": "{name} recalls what they know (rolled in secret). The GM has the results.",
             "Heading": "Recall Knowledge",
             "Meta": "{name} about {target}",
             "Best": "best",
             "OneDie": "One d20 for every skill:",
-            "Attempt": "attempt #{n}"
+            "Attempt": "Attempt {n}",
+            "LoreLine": "A very specific Lore is DC {dc} (the rows use the unspecific Lore DC).",
+            "AttemptHint": "How many times this character has recalled knowledge about this creature",
+            "Earlier": "Earlier attempts on this creature",
+            "UnknownSkill": "Recall Knowledge",
+            "NoResult": "no DC",
+            "ByRoll": "(rolled from the sheet)",
+            "Feats": "Could change the outcome",
+            "Less": "less applicable",
+            "LessHint": "A knowledge skill that doesn't usually identify this creature: its DC is one step harder",
+            "RepeatOne": "Attempted once before: every DC is one step harder.",
+            "RepeatMany": "Attempted {n} times before: every DC is {n} steps harder."
         }
     }
 }

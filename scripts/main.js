@@ -153,6 +153,8 @@ function registerSettings() {
     reg("kinAirShroud", { type: Boolean, default: true });
     reg("kinDrowningMist", { type: Boolean, default: true });
     reg("kinAuraRing", { type: Boolean, default: true, scope: "client" });
+    reg("classRecallRepeatDc", { type: Boolean, default: true });
+    reg("classRecallHarderSkills", { type: Boolean, default: true });
     reg("kinOverflowWarning", { type: Boolean, default: true });
     reg("kinDamageWait", { type: Number, default: 60, range: { min: 0, max: 300, step: 5 } });
     reg("kinChannelFreeAction", { type: Boolean, default: true });

@@ -419,10 +419,18 @@ Insta-Ballista, they also tick its crew. Using a tactic that isn't prepared asks
   Crafting for constructs…) and each of your Lores adds its own modifier to it, with everything that changes a Recall
   Knowledge check counted. A creature with no identifying trait gets the usual knowledge skills. The results go on one
   card only the GM sees: the die, then a row per skill (result, modifier, DC, total with its breakdown on hover), the
-  best identifying result marked, and which attempt this is on the creature. Lores roll against the easier Lore DC,
-  and the foot gives the DC for a very specific Lore. You get a note that the GM has the results. The best identifying
+  best identifying result marked, and which attempt this is on the creature (an orange badge from the second on). Lores
+  roll against the easier Lore DC, and a line near the top gives the DC for a very specific Lore. You get a note that the GM has the results. The best identifying
   result goes through the Recall Knowledge rules (Monster Hunter, Known Weaknesses). The tally also counts ordinary
   Recall Knowledge rolls at a creature, per character. (1.18.0)
+  The card also lists the character's feats, features and effects whose text mentions Recall Knowledge (Dubious
+  Knowledge, Automatic Knowledge, Thorough Reports…; hover one for its text), and every earlier attempt on the creature
+  with its skill, total and result, including ordinary rolls from the sheet. (1.19.0)
+  DCs (1.20.0): the creature's rarity is already in them (the system's identification DCs). Each earlier attempt on
+  the creature makes every DC one step harder on the creature's own scale, and the card says so; the other knowledge
+  skills that don't usually identify it are rolled too, a step harder and marked "less applicable" (the best result is
+  still chosen from the identifying skills). Settings: "Recall Knowledge: repeat attempts are harder" and "Recall
+  Knowledge: less-applicable skills" (both on).
 - **Adaptive Stratagem:** swap one prepared expert, mobility or offensive tactic for another in your folio.
 
 **More tactics (1.14.0).**

@@ -182,7 +182,7 @@ async function rapidAssessment(commander) {
     // Every skill that can identify the creature picked is rolled (and the commander's Lores): the list shows which
     const skillsFor = (uuid) => {
         const sign = (n) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
-        return recallSkillsFor(commander, fromUuidSync(uuid)?.actor).list.map((x) => `${x.label} (${sign(x.mod)})`).join(", ");
+        return recallSkillsFor(commander, fromUuidSync(uuid)?.actor).list.map((x) => `${x.label} (${sign(x.mod)})${x.lessApplicable ? ` ${t("Rapid.Harder")}` : ""}`).join(", ");
     };
     const enemyOptions = enemies.map((tok) => `<option value="${esc(tok.uuid)}">${esc(tok.name)}${recallCountOf(tok.actor, commander) ? ` (${esc(t("Rapid.Count", { n: recallCountOf(tok.actor, commander) }))})` : ""}</option>`).join("");
     const answer = await DialogV2()?.wait({

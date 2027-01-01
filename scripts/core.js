@@ -1305,6 +1305,27 @@ export function doneKeys(group) {
 /*  Recall Knowledge: which skills apply        */
 /* -------------------------------------------- */
 
+function recallSetting(key) {
+    try {
+        return game.settings.get(MOD, key) !== false;
+    } catch {
+        return true;
+    }
+}
+
+/**
+ * A Recall Knowledge DC some steps harder, on the creature's own scale (the system's: normal, hard, very hard,
+ * incredibly hard, from where its rarity starts it). `entry` is { dc, progression }.
+ */
+export function harderDC(entry, steps = 0) {
+    const dc = Number(entry?.dc);
+    if (!Number.isFinite(dc)) return NaN;
+    if (!steps) return dc;
+    const scale = Array.isArray(entry?.progression) ? entry.progression.map(Number).filter(Number.isFinite) : [];
+    if (scale.length) return scale[Math.min(steps, scale.length - 1)];
+    return dc + [0, 2, 5, 10][Math.min(steps, 3)];
+}
+
 /** The skills Recall Knowledge uses when there's no creature to identify (the system's own list) */
 export const RECALL_SKILLS = ["arcana", "crafting", "medicine", "nature", "occultism", "religion", "society"];
 
@@ -1315,12 +1336,17 @@ export const RECALL_SKILLS = ["arcana", "crafting", "medicine", "nature", "occul
  */
 export function recallSkillsFor(actor, target = null) {
     const identifying = target?.identificationDCs?.skills;
-    const core = Array.isArray(identifying) && identifying.length ? identifying : RECALL_SKILLS;
+    const hasIdentifying = Array.isArray(identifying) && identifying.length > 0;
+    const core = hasIdentifying ? identifying : RECALL_SKILLS;
     const skills = actor?.skills ?? {};
-    const entry = (slug, s, lore) => ({ slug, label: s.label ?? slug, mod: Number(s.mod ?? s.check?.mod ?? 0) || 0, lore });
+    const entry = (slug, s, lore, lessApplicable = false) => ({ slug, label: s.label ?? slug, mod: Number(s.mod ?? s.check?.mod ?? 0) || 0, lore, lessApplicable });
     const list = core.filter((slug) => skills[slug]).map((slug) => entry(slug, skills[slug], false));
+    // the other knowledge skills, at a harder DC (their own setting)
+    if (hasIdentifying && recallSetting("classRecallHarderSkills")) {
+        for (const slug of RECALL_SKILLS) if (skills[slug] && !list.some((x) => x.slug === slug)) list.push(entry(slug, skills[slug], false, true));
+    }
     for (const [slug, s] of Object.entries(skills)) if (s?.lore && !list.some((x) => x.slug === slug)) list.push(entry(slug, s, true));
-    const best = list.filter((x) => !x.lore).sort((a, b) => b.mod - a.mod)[0]?.slug ?? list[0]?.slug ?? null;
+    const best = list.filter((x) => !x.lore && !x.lessApplicable).sort((a, b) => b.mod - a.mod)[0]?.slug ?? list[0]?.slug ?? null;
     return { list, best };
 }
 
@@ -1352,26 +1378,34 @@ function recallSkillResult(actor, entry, die, dc, targetActor) {
         success = RK_DEGREES[degree];
     }
     const modifiers = (check?.modifiers ?? []).filter((m) => m.enabled !== false && !m.ignored).map((m) => ({ label: m.label, modifier: m.modifier ?? m.value, type: m.type ?? null }));
-    return { slug: entry.slug, label: entry.label, lore: entry.lore, dc: Number.isFinite(dc) ? dc : null, success, die, value, mod, modifiers };
+    return { slug: entry.slug, label: entry.label, lore: entry.lore, lessApplicable: !!entry.lessApplicable, dc: Number.isFinite(dc) ? dc : null, success, die, value, mod, modifiers };
 }
 
-/** How many times this character has recalled knowledge about this creature (kept on the creature) */
+/** This character's Recall Knowledge attempts on this creature (kept on the creature): [{ n, skill, total, success, by }] */
+export function recallHistoryOf(targetActor, roller) {
+    const list = targetActor?.flags?.[MOD]?.recallHistory?.[roller?.id];
+    return Array.isArray(list) ? list : [];
+}
+
+/** How many times this character has recalled knowledge about this creature */
 export function recallCountOf(targetActor, roller) {
-    return Number(targetActor?.flags?.[MOD]?.recallCount?.[roller?.id]) || 0;
+    return Math.max(recallHistoryOf(targetActor, roller).length, Number(targetActor?.flags?.[MOD]?.recallCount?.[roller?.id]) || 0);
 }
 
-/** GM: one more Recall Knowledge about this creature by this character; resolves to the new count */
-onGM("pncaRecallCount", async ({ target, roller }) => {
+/** GM: record one more attempt ({ skill, total, success, by }); resolves to its number */
+onGM("pncaRecallCount", async ({ target, roller, entry = {} }) => {
     const doc = fromUuidSync(target);
     const targetActor = doc?.actor ?? doc;
     const who = fromUuidSync(roller);
     if (!targetActor?.setFlag || !who) return null;
-    const count = recallCountOf(targetActor, who) + 1;
-    await targetActor.setFlag(MOD, `recallCount.${who.id}`, count);
-    return count;
+    const n = recallCountOf(targetActor, who) + 1;
+    const history = [...recallHistoryOf(targetActor, who), { n, skill: entry.skill ?? null, total: Number.isFinite(entry.total) ? entry.total : null, success: entry.success ?? null, by: entry.by ?? "roll" }];
+    await targetActor.setFlag(MOD, `recallHistory.${who.id}`, history);
+    await targetActor.setFlag(MOD, `recallCount.${who.id}`, n);
+    return n;
 });
 
-/** GM: an ordinary Recall Knowledge roll at a creature counts too */
+/** GM: an ordinary Recall Knowledge roll at a creature counts too, with its skill, total and result */
 export async function onRecallMessage(message) {
     const ctx = message?.flags?.pf2e?.context;
     if (!ctx || ctx.isReroll || ctx.type !== "skill-check" || !(ctx.options ?? []).includes("action:recall-knowledge")) return;
@@ -1379,22 +1413,41 @@ export async function onRecallMessage(message) {
     const target = ctx.target?.token ?? null;
     const roller = message.actor;
     if (!target || !roller) return;
-    await asGM({ action: "pncaRecallCount", target, roller: roller.uuid });
+    const slug = (ctx.options ?? []).map((o) => o.match(/^action:recall-knowledge:([a-z0-9-]+)$/)?.[1]).find(Boolean) ?? ctx.domains?.find?.((d) => roller.skills?.[d]) ?? null;
+    const skill = (slug && roller.skills?.[slug]?.label) ?? slug;
+    await asGM({ action: "pncaRecallCount", target, roller: roller.uuid, entry: { skill, total: Number(message.rolls?.[0]?.total), success: ctx.outcome ?? null, by: "roll" } });
+}
+
+/**
+ * The roller's feats, features and effects whose text mentions Recall Knowledge (Dubious Knowledge, Automatic
+ * Knowledge, Thorough Reports, Monster Hunter…): [{ name, text }], text a plain excerpt for a hover
+ */
+export function recallFeatsOf(actor) {
+    const items = [...(actor?.itemTypes?.feat ?? []), ...(actor?.itemTypes?.effect ?? []), ...(actor?.itemTypes?.action ?? [])];
+    const out = [];
+    for (const item of items) {
+        const html = String(item.system?.description?.value ?? "");
+        if (!/recall knowledge/i.test(html.replace(/@UUID\[[^\]]*\]\{([^}]*)\}/g, "$1"))) continue;
+        if (out.some((x) => x.name === item.name)) continue;
+        const plain = html.replace(/@UUID\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/@\w+\[[^\]]*\](?:\{([^}]*)\})?/g, "$1").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+        out.push({ name: item.name, text: plain.length > 400 ? `${plain.slice(0, 400)}…` : plain });
+    }
+    return out.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /**
  * The card the GM sees: one row per skill in the shared list style (the Saves list's), the best identifying result
  * marked. Rows, not a table: the chat sidebar is narrow and themes restyle tables in chat.
  */
-export function recallTableHtml({ actorName, targetName, rows, loreNote, die = null, attempt = null }) {
+export function recallTableHtml({ actorName, targetName, rows, specificDc = null, die = null, attempt = null, history = [], feats = [], repeatSteps = 0 }) {
     const engine = globalThis.NurochEngine;
     const label = (d) => engine?.degreeLabel?.(d) ?? d;
     const rank = (r) => (r.success ? RK_DEGREES.indexOf(r.success) * 1000 : 0) + (Number(r.value) || 0);
-    const best = [...rows].filter((r) => !r.lore).sort((a, b) => rank(b) - rank(a))[0] ?? null;
+    const best = [...rows].filter((r) => !r.lore && !r.lessApplicable).sort((a, b) => rank(b) - rank(a))[0] ?? null;
     const items = rows.map((r) => {
         const tip = engine?.breakdownHtml ? engine.breakdownHtml(r, { title: r.label, showDc: r.dc !== null }) : "";
         const chip = r.success ? `<span class="nga-chip nga-chip-${esc(r.success)}">${esc(label(r.success))}</span>` : `<span class="nga-save-quiet">${esc(rt("NoDc"))}</span>`;
-        const loreTag = r.lore && !/\blore\b/i.test(r.label) ? ` <span class="nga-save-quiet">${esc(rt("Lore"))}</span>` : "";
+        const loreTag = (r.lore && !/\blore\b/i.test(r.label) ? ` <span class="nga-save-quiet">${esc(rt("Lore"))}</span>` : "") + (r.lessApplicable ? ` <span class="pnca-recall-harder" data-tooltip="${esc(rt("LessHint"))}">${esc(rt("Less"))}</span>` : "");
         const bestTag = r === best ? ` <span class="pnca-recall-best-tag">${esc(rt("Best"))}</span>` : "";
         const sign = (n) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
         const detail = [Number.isFinite(r.mod) ? sign(r.mod) : `d20 ${Number(r.die) || "—"}`, r.dc !== null ? `DC ${r.dc}` : null].filter(Boolean).join(" · ");
@@ -1402,13 +1455,29 @@ export function recallTableHtml({ actorName, targetName, rows, loreNote, die = n
 <div class="nga-save-line"><div class="nga-save-who"><strong class="nga-save-name">${esc(r.label)}${loreTag}</strong><div class="nga-save-tag">${chip}${bestTag}<span class="nga-save-quiet">${esc(detail)}</span></div></div><div class="nga-save-total"><span class="nga-total" tabindex="0" data-tooltip-html="${esc(tip)}" data-tooltip-direction="LEFT">${Number(r.value)}</span></div></div>
 </li>`;
     }).join("");
-    const meta = [targetName ? rt("Meta", { name: actorName, target: targetName }) : actorName, attempt ? rt("Attempt", { n: attempt }) : null].filter(Boolean).join(" · ");
+    const meta = targetName ? rt("Meta", { name: actorName, target: targetName }) : actorName;
+    // the die, and how many times this character has tried this creature (hard to miss)
+    const attemptPill = attempt ? `<span class="pnca-recall-attempt${attempt > 1 ? " repeat" : ""}" data-tooltip="${esc(rt("AttemptHint"))}">${esc(rt("Attempt", { n: attempt }))}</span>` : "";
     const dieLine = Number.isFinite(die)
-        ? `<div class="pnca-recall-die"><span>${esc(rt("OneDie"))}</span> <strong class="pnca-recall-d20${die === 20 ? " nat20" : die === 1 ? " nat1" : ""}">${die}</strong></div>`
+        ? `<div class="pnca-recall-die"><span>${esc(rt("OneDie"))}</span> <strong class="pnca-recall-d20${die === 20 ? " nat20" : die === 1 ? " nat1" : ""}">${die}</strong>${attemptPill}</div>`
+        : attemptPill ? `<div class="pnca-recall-die">${attemptPill}</div>` : "";
+    // a very specific Lore's DC, up top where it's seen (the rows use the easier, unspecific Lore DC)
+    const loreLine = Number.isFinite(specificDc) && rows.some((r) => r.lore) ? `<div class="pnca-recall-lore">${esc(rt("LoreLine", { dc: specificDc }))}</div>` : "";
+    // a repeat attempt: every DC here is that many steps harder
+    const repeatLine = repeatSteps > 0 ? `<div class="pnca-recall-lore pnca-recall-repeat">${esc(rt(repeatSteps === 1 ? "RepeatOne" : "RepeatMany", { n: repeatSteps }))}</div>` : "";
+    // earlier attempts on this creature, with how each went
+    const earlier = history.length
+        ? `<div class="pnca-recall-history"><div class="pnca-recall-label">${esc(rt("Earlier"))}</div><ul>${history
+              .map((h) => `<li><span class="pnca-recall-n">#${Number(h.n) || "?"}</span> ${esc(h.skill ?? rt("UnknownSkill"))}${Number.isFinite(h.total) ? ` <strong>${h.total}</strong>` : ""} ${h.success ? `<span class="nga-chip nga-chip-${esc(h.success)}">${esc(label(h.success))}</span>` : `<span class="nga-save-quiet">${esc(rt("NoResult"))}</span>`}${h.by === "card" ? "" : ` <span class="nga-save-quiet">${esc(rt("ByRoll"))}</span>`}</li>`)
+              .join("")}</ul></div>`
+        : "";
+    // what the character has that could change this (the GM judges)
+    const featLine = feats.length
+        ? `<div class="pnca-recall-feats"><div class="pnca-recall-label">${esc(rt("Feats"))}</div>${feats.map((f) => `<span class="pnca-recall-feat" data-tooltip="${esc(f.text)}">${esc(f.name)}</span>`).join("")}</div>`
         : "";
     return `<section class="nga-saves pnca-recall-card"><header class="nga-saves-head"><h3>${esc(rt("Heading"))}</h3><span class="nga-saves-meta">${esc(meta)}</span><span class="nga-head-tools"><span class="nga-secret-badge"><i class="fa-solid fa-eye-slash"></i> ${esc(rt("GmOnly"))}</span></span></header>
-${dieLine}<ul class="nga-saves-list">${items}</ul>
-<p class="nga-saves-extra-note">${esc(loreNote ? `${rt("Foot")} ${loreNote}` : rt("Foot"))}</p></section>`;
+${dieLine}${repeatLine}${loreLine}<ul class="nga-saves-list">${items}</ul>${featLine}${earlier}
+<p class="nga-saves-extra-note">${esc(rt("Foot"))}</p></section>`;
 }
 
 /**
@@ -1424,15 +1493,19 @@ export async function recallAll(actor, target = null) {
     const { list } = recallSkillsFor(actor, targetActor);
     if (!list.length) return null;
     const ids = targetActor?.identificationDCs ?? null;
-    const standard = Number(ids?.standard?.dc);
-    const loreDc = Number(ids?.lore?.[0]?.dc);
-    const specificDc = Number(ids?.lore?.[1]?.dc);
+    // each earlier attempt on this creature makes the next one a step harder (its own setting)
+    const earlier = target ? recallCountOf(targetActor, actor) : 0;
+    const repeatSteps = recallSetting("classRecallRepeatDc") ? earlier : 0;
+    const standard = harderDC(ids?.standard, repeatSteps);
+    const lessDc = harderDC(ids?.standard, repeatSteps + 1);
+    const loreDc = harderDC(ids?.lore?.[0], repeatSteps);
+    const specificDc = harderDC(ids?.lore?.[1], repeatSteps);
     // one d20 for the check; each skill adds its own modifier to it
     const d20 = await new Roll("1d20").evaluate();
     const die = Number(d20.total) || Number(d20.dice?.[0]?.total) || 1;
     const rows = [];
     for (const entry of list) {
-        const dc = !targetActor ? NaN : entry.lore ? loreDc : standard;
+        const dc = !targetActor ? NaN : entry.lore ? loreDc : entry.lessApplicable ? lessDc : standard;
         const row = recallSkillResult(actor, entry, die, dc, targetActor);
         if (row) rows.push(row);
     }
@@ -1444,12 +1517,16 @@ export async function recallAll(actor, target = null) {
     } catch {
         /* no 3D dice */
     }
-    const attempt = target ? Number(await asGM({ action: "pncaRecallCount", target: target.uuid, roller: actor.uuid }).catch(() => null)) || recallCountOf(targetActor, actor) + 1 : null;
-    const loreNote = rows.some((r) => r.lore) && Number.isFinite(specificDc) ? rt("LoreFoot", { dc: specificDc }) : "";
+    const history = target ? recallHistoryOf(targetActor, actor) : [];
+    const top = [...rows].filter((r) => !r.lore && !r.lessApplicable).sort((a, b) => (RK_DEGREES.indexOf(b.success) - RK_DEGREES.indexOf(a.success)) || (b.value - a.value))[0] ?? rows[0];
+    const entry = { skill: top?.label ?? null, total: top?.value ?? null, success: top?.success ?? null, by: "card" };
+    const attempt = target ? Number(await asGM({ action: "pncaRecallCount", target: target.uuid, roller: actor.uuid, entry }).catch(() => null)) || recallCountOf(targetActor, actor) + 1 : null;
+    const feats = recallFeatsOf(actor);
+
     const gms = gmIds;
     const card = await ChatMessage.create({
         speaker: ChatMessage.getSpeaker?.({ actor }) ?? {},
-        content: recallTableHtml({ actorName: actor.name, targetName: target?.name ?? null, rows, loreNote, die, attempt }),
+        content: recallTableHtml({ actorName: actor.name, targetName: target?.name ?? null, rows, specificDc, die, attempt, history, feats, repeatSteps }),
         whisper: gms,
         flags: { [MOD]: { recall: { actor: actor.uuid, target: target?.uuid ?? null, rows, die, attempt }, display: true } },
     });
