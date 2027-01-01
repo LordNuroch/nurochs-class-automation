@@ -17,7 +17,7 @@ import {
     weaponInfusionEffect,
 } from "./kineticist.js";
 
-/** Nuroch's General Automations: the save, target and area engine */
+/** Nuroch's General Automation: the save, target and area engine */
 const ENGINE = "nurochs-general-automations";
 const DEGREES = ["criticalFailure", "failure", "success", "criticalSuccess"];
 const ELEMENT_COLORS = { air: 0xa8d8ff, earth: 0xa07040, fire: 0xff7a1a, metal: 0xb8c0c8, water: 0x2f8fe0, wood: 0x4caf50 };

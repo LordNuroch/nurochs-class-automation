@@ -2,7 +2,7 @@
  * Necromancer: grave spells, feats and reactions that use thralls.
  *
  * - Spells that target "1 of your thralls": the caster picks the thrall before the spell is cast (no Focus Point is
- *   spent if they cancel), the spell's area comes from the thrall's space (General Automations reads it), then the thrall
+ *   spent if they cancel), the spell's area comes from the thrall's space (General Automation reads it), then the thrall
  *   is destroyed. Reach of the Dead and Beckoning Dirge cast the next spell from a thrall the same way.
  * - "Whenever you destroy a thrall": Become as Spirit, Reinforced Skeleton, Sanguine Mastery, Thick Skin.
  * - Thralls from feats: Instinctual Creation, Instant Army,

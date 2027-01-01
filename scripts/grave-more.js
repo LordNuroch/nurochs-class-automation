@@ -56,7 +56,7 @@ export function degreeName(degree) {
     const key = DEGREES[degree];
     return key ? t(`Grave.Degree.${key}`) : "—";
 }
-/** General Automations' save and area engine (its area picker) */
+/** General Automation's save and area engine (its area picker) */
 function spellAutomation() {
     const mod = game.modules?.get?.(ENGINE);
     return mod?.active ? mod.api?.engine ?? globalThis.NurochEngine ?? null : null;
@@ -183,7 +183,7 @@ export async function createNecroRegion(scene, { name, shape, kind, caster, colo
     return asGM({ action: "necRegion", sceneId: scene.id, data });
 }
 
-/** Place an area with General Automations' picker from an origin (a token-like space); null if it isn't there */
+/** Place an area with General Automation's picker from an origin (a token-like space); null if it isn't there */
 async function placeShape(spec, origin, name) {
     const api = spellAutomation();
     if (!api?.placeAreaShape) {
@@ -197,7 +197,7 @@ async function placeShape(spec, origin, name) {
 /*  Grave spells with areas                     */
 /* -------------------------------------------- */
 
-/** After a spell that used a thrall: the areas General Automations can't place on its own */
+/** After a spell that used a thrall: the areas General Automation can't place on its own */
 async function afterThrallSpellAreas(message, plan) {
     const caster = message.actor;
     const spell = spellOf(message);
@@ -226,7 +226,7 @@ async function afterThrallSpellAreas(message, plan) {
     }
 }
 
-/** GM: Zombie Horde's burst (placed by General Automations) becomes difficult terrain and is tracked */
+/** GM: Zombie Horde's burst (placed by General Automation) becomes difficult terrain and is tracked */
 export async function onRegionCreated(region) {
     if (!on() || !isActiveGM()) return;
     const messageId = region.flags?.pf2e?.messageId;

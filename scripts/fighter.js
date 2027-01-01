@@ -137,7 +137,7 @@ export const HANDLED = [...Object.keys(FEATS), "determination", "dazzling-displa
 const pending = new Map();
 const WINDOW = 60_000;
 
-/** Preparing a feat's card (the fighter's client): General Automations waits for the hit before asking for saves */
+/** Preparing a feat's card (the fighter's client): General Automation waits for the hit before asking for saves */
 export function onPreCreate(message) {
     if (!on("ftrStrikes")) return;
     const item = message.item;

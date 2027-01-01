@@ -1,5 +1,5 @@
 /**
- * Class features and feats as built-in rules, run by General Automations' rule engine (they're listed in its rule
+ * Class features and feats as built-in rules, run by General Automation's rule engine (they're listed in its rule
  * editor, where each can be turned off). Each rule says when it runs; the work is done here.
  *
  * - Aura of Courage: your frightened is 1 lower; allies in your aura lose 1 frightened at the end of your turn.
@@ -225,7 +225,7 @@ const allowed = (slug, classOn) => {
     return !list || !classOn || list.some((c) => classOn(c));
 };
 
-/** The feature slugs General Automations should treat as automated, for the classes switched on */
+/** The feature slugs General Automation should treat as automated, for the classes switched on */
 export function activeSlugs(classOn) {
     const slugs = ["aura-of-courage", "devoted-guardian", "rage", "agonizing-rebuke", "monster-hunter", "known-weaknesses", "shared-prey", "wardens-boon", "martial-performance", "invented-vulnerability", "transfusion", "blood-shield", "fuse-stance"];
     return slugs.filter((slug) => allowed(slug, classOn));

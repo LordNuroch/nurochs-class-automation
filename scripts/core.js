@@ -1,5 +1,5 @@
 /**
- * Shared helpers for PF2e Nuroch's Class Automation.
+ * Shared helpers for Nuroch's Class Automation.
  * Reading ability text (degrees of success, inline damage, conditions, durations), applying damage the way the
  * system's own "apply damage" button does, and bookkeeping on chat messages. Class files build on these.
  */
@@ -226,7 +226,7 @@ export async function applyRoll(damage, token, { message = null, item = null, or
         outcome: outcome ?? ctx?.outcome,
     };
     if (message) params[SHIELD_HINT] = message.id;
-    // General Automations' damage rows then show it as applied, so nobody applies it again by hand
+    // General Automation's damage rows then show it as applied, so nobody applies it again by hand
     const engine = globalThis.NurochEngine;
     const taken = engine?.captureTaken ? await engine.captureTaken(actor, () => clone.applyDamage(params)) : (await clone.applyDamage(params), null);
     const base = Number(message?.rolls?.[0]?.total) || 0;
@@ -1160,10 +1160,10 @@ export function subtractFrom(roll, test, amount) {
 /* -------------------------------------------- */
 
 export const SPELL_MOD = "pf2e-spell-auto-apply";
-/** Nuroch's General Automations: the save, target and area engine */
+/** Nuroch's General Automation: the save, target and area engine */
 export const ENGINE = "nurochs-general-automations";
 
-/** This module's and General Automations' saves stored on a card, by token id (Spell Automation's from older cards) */
+/** This module's and General Automation's saves stored on a card, by token id (Spell Automation's from older cards) */
 export function storedSaves(message) {
     return { ...(message?.flags?.[SPELL_MOD]?.saves ?? {}), ...(message?.flags?.[ENGINE]?.saves ?? {}), ...(message?.flags?.[MOD]?.saves ?? {}) };
 }

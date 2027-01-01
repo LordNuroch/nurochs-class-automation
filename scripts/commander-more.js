@@ -8,7 +8,7 @@
  *   assisting squadmate, up to +4) and its 10d12 piercing damage.
  * - Seek and Destroy: after a successful Seek, the GM ticks who was found; the squadmate's next Strike against one of
  *   them gets precision damage equal to half the commander's level.
- * - Protective Screen: the squadmate the Stride ends next to gets the screen (Reaction Prompter skips reactions to
+ * - Protective Screen: the squadmate the Stride ends next to gets the screen (Reaction Automation skips reactions to
  *   their spells and ranged attacks); it ends at the end of their next turn, or when they're no longer adjacent.
  * - For Talmandor! For Freedom!: the commander picks one effect on each creature, the GM checks the DC and rank, the
  *   commander rolls Warfare Lore to counteract, and the counteracted ones end.

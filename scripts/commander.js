@@ -448,7 +448,7 @@ function reactionLeft(actor) {
     }
 }
 
-/** Preparing the card (the commander's client, before it's posted): General Automations doesn't ask for saves */
+/** Preparing the card (the commander's client, before it's posted): General Automation doesn't ask for saves */
 export function onPreCreate(message) {
     // Damage for an attack that Defensive Swap or Standard-Bearer's Sacrifice moved to someone else
     if (ctxOf(message)?.type === "damage-roll" && message.actor) {
@@ -841,7 +841,7 @@ function classDC(commander, item) {
     }
 }
 
-/** Ask the targets for the tactic's save on its own card (General Automations' save list) */
+/** Ask the targets for the tactic's save on its own card (General Automation's save list) */
 export async function startSaves(message, tokens, penalties = {}) {
     const data = message.flags?.[MOD]?.tactic ?? message.flags?.[MOD]?.bannerSave;
     const spec = message.flags?.[MOD]?.tactic ? TACTICS[data.slug] : BANNER_SAVES[data.slug];
@@ -1364,7 +1364,7 @@ export async function onCreateMine(message) {
     }
 }
 
-/** The abilities this file automates (General Automations leaves the rest of the commander alone) */
+/** The abilities this file automates (General Automation leaves the rest of the commander alone) */
 export const HANDLED = [
     ...Object.keys(TACTICS), "plant-banner", "defiant-banner", "pennant-of-victory", "quickening-banner", "rallying-banner", "banners-inspiration",
     "banner-twirl", "confusing-commands", "set-up-strike", "guiding-shot", "unsteadying-strike", "targeting-strike", "fortunate-blow",

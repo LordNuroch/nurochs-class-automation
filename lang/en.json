@@ -237,7 +237,7 @@
             },
             "classSwitch": {
                 "name": "Class: {name}",
-                "hint": "Automate the {name}. Off: nothing in this module (or General Automations or Reaction Prompter) automates the {name}'s abilities, as for a class that isn't automated yet. Reloads the world. On by default."
+                "hint": "Automate the {name}. Off: nothing in this module (or General Automation or Reaction Automation) automates the {name}'s abilities, as for a class that isn't automated yet. Reloads the world. On by default."
             },
             "cmdPrepared": {
                 "name": "Commander: prepared tactics",
@@ -261,7 +261,7 @@
             },
             "cmdScreen": {
                 "name": "Commander: Protective Screen",
-                "hint": "The squadmate the Stride ends next to gets the screen: with Reaction Prompter, their spells and ranged attacks trigger no reactions until the end of their next turn or until they're no longer adjacent. On by default."
+                "hint": "The squadmate the Stride ends next to gets the screen: with Reaction Automation, their spells and ranged attacks trigger no reactions until the end of their next turn or until they're no longer adjacent. On by default."
             },
             "cmdTalmandor": {
                 "name": "Commander: For Talmandor! For Freedom!",
@@ -618,7 +618,7 @@
             "GraveOnlyFocus": "{spell} isn't a grave spell, and the Focus Point from Consume Thrall can only be spent on a grave spell. The spell wasn't cast."
         },
         "GraveMore": {
-            "NeedSpellAutomation": "{name}: placing this area needs Nuroch's General Automations. Place it by hand.",
+            "NeedSpellAutomation": "{name}: placing this area needs Nuroch's General Automation. Place it by hand.",
             "TsunamiAsk": "Destroy a second thrall in the cone so its limbs grasp your foes? Each enemy in the area rolls a Fortitude save or is immobilized for 1 round.",
             "TsunamiName": "Flesh Tsunami",
             "SaveResults": "{what}, saves: {results}.",
@@ -1181,7 +1181,7 @@
             }
         },
         "SettingsWindow": {
-            "title": "Class Automation: settings",
+            "title": "Nuroch's Class Automation: settings",
             "menuName": "All settings",
             "open": "Open settings",
             "menuHint": "Every setting of this module, sorted into categories, with a search box, a dot beside anything changed from its default, and all on, all off and reset buttons for each category.",

@@ -136,7 +136,7 @@ function impulseItemOf(message) {
     return isImpulse(doc) ? doc : null;
 }
 
-/** Nuroch's General Automations: the save, target and area engine */
+/** Nuroch's General Automation: the save, target and area engine */
 const ENGINE = "nurochs-general-automations";
 const RTH = "pf2e-target-helper";
 const RTH_DEGREES = ["criticalFailure", "failure", "success", "criticalSuccess"];
@@ -781,7 +781,7 @@ async function rollNpcSaves(group, tokens) {
         const actor = token.actor;
         if (!actor || actor === origin) continue;
         if (isPlayerCreature(actor)) {
-            // Players roll their own: General Automations prompts them; without it, ask here
+            // Players roll their own: General Automation prompts them; without it, ask here
             if (game.modules.get(ENGINE)?.active || isDone(group, `pcsave-${token.id}`)) continue;
             if (savesIn(group, token).length) continue;
             await markDone(group, `pcsave-${token.id}`);
@@ -1737,12 +1737,12 @@ export async function onUpdateGM(message, changes) {
 /*  Area impulses: damage after the area and the saves */
 /* -------------------------------------------- */
 
-/** Is the card's area still being placed (General Automations holds saves and targets until it is)? */
+/** Is the card's area still being placed (General Automation holds saves and targets until it is)? */
 export function awaitingArea(message) {
     return !!message?.flags?.[ENGINE]?.awaitingArea;
 }
 
-/** Will General Automations ask this client to place the impulse's area? */
+/** Will General Automation ask this client to place the impulse's area? */
 export function placesAreaFirst(item) {
     const spell = game.modules.get(ENGINE);
     if (!spell?.active) return false;

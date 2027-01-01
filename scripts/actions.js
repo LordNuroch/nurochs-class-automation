@@ -1,6 +1,6 @@
 /**
  * Every Kineticist action gets a Use button on the character sheet (the system only shows one for actions with a
- * self-effect, a frequency or crafting). Self-effects going on by themselves moved to Nuroch's General Automations.
+ * self-effect, a frequency or crafting). Self-effects going on by themselves moved to Nuroch's General Automation.
  */
 
 import { setting, t } from "./core.js";

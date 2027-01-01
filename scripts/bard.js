@@ -7,7 +7,7 @@
  * - Defensive Coordination (Rallying Anthem): the bard Raises a Shield and one ally is asked to.
  * - Vigorous Anthem: the bard and everyone the anthem reaches get its temporary Hit Points.
  * - Directed Audience, In Tune, Chorus Companion: the composition's area is asked for (emanation or cone, and where it
- *   spreads from) before General Automations places it.
+ *   spreads from) before General Automation places it.
  * - Call and Response: the chosen ally gets a "Respond" button that extends the composition by 1 round.
  * - Triumphant Inspiration: after a melee critical hit, cast a 1-action composition cantrip.
  * - Effortless Concentration: at the start of the turn, one spell is Sustained for free.
@@ -44,7 +44,7 @@ export const EFFECTS = {
 };
 const DEGREES = ["criticalFailure", "failure", "success", "criticalSuccess"];
 
-/** Feats this file carries out, so General Automations leaves their cards alone */
+/** Feats this file carries out, so General Automation leaves their cards alone */
 export const HANDLED = [
     "courageous-advance", "courageous-assault", "courageous-onslaught", "defensive-coordination", "vigorous-anthem",
     "call-and-response", "triumphant-inspiration", "effortless-concentration", "masquerade-of-seasons-stance",

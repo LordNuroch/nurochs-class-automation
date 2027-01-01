@@ -1,21 +1,23 @@
-# PF2e Nuroch's Class Automation
+# Nuroch's Class Automation
+
+*Renamed in 1.16.2 (was PF2e Nuroch's Class Automation). The module id, `pf2e-nuroch-class-automation`, is unchanged, so settings and saved data carry over.*
 
 Class automation for the Pathfinder 2e system on Foundry VTT (V13–V14): the Kineticist and the Necromancer's
 thralls. More classes will be added as their own files under `scripts/`.
 
-Requires **libWrapper** and **Nuroch's General Automations** (saves on one card, player save prompts, placing areas,
+Requires **libWrapper** and **Nuroch's General Automation** (saves on one card, player save prompts, placing areas,
 Hero Point rerolls and GM adjustments, self-effects on use). The class reactions (Deflecting Wave, Inevitable Return,
-Bone Burst and the rest) are run by **PF2e Nuroch's Reaction Prompter** 1.4.0 or later, using this module; without it
+Bone Burst and the rest) are run by **Nuroch's Reaction Automation** 1.4.0 or later, using this module; without it
 they aren't offered. Damage applied here can still be Shield Blocked.
 
-## Working with General Automations' ability results
+## Working with General Automation's ability results
 
-General Automations 1.5.0 applies the results written in an ability's text. The abilities this module automates
+General Automation 1.5.0 applies the results written in an ability's text. The abilities this module automates
 itself (thralls, grave spells, Necromancer feats, kineticist reactions) are left to it, so nothing is applied twice.
 
 ## Using actions (every class)
 
-- **Self-effects go on by themselves** (done by Nuroch's General Automations). Channel Elements' free blast waits for its aura to be on.
+- **Self-effects go on by themselves** (done by Nuroch's General Automation). Channel Elements' free blast waits for its aura to be on.
 - **Use buttons:** every Kineticist action and impulse gets a **Use** button on the character sheet's Actions tab. The system only shows one for actions with an effect, a frequency or crafting. Use runs the whole automation: area placement, damage, saves, junctions, overflow. The picture still just posts the description to chat.
 
 ## Kineticist
@@ -39,12 +41,12 @@ After the aura is up, you're offered the free action that comes with Channel Ele
 - **NPC saves are rolled** for targeted creatures. They're also rolled for every creature inside the impulse's
   area when the area is placed (the kineticist is left out).
 - **Players always roll their own saves.** Player characters and familiars (even ones only the GM owns) and anything a
-  player owns are never rolled for. They're prompted instead (by General Automations), and
+  player owns are never rolled for. They're prompted instead (by General Automation), and
   so are the saves from Winter Sleet's ice (Reflex or Acrobatics), Drifting Pollen, Rain of Rust, Turn the Wheel of
   Seasons and Infinite Expanse. The prompt goes to the GM when the player isn't logged in. Effects from the result
   (prone, sickened…) are applied when the player rolls.
 - **All saves on one card:** those NPC saves go on the impulse's own card (Target Helper's save section if it has one,
-  otherwise a Saves list on the card) instead of a card each. Players' prompted saves join them when General Automations
+  otherwise a Saves list on the card) instead of a card each. Players' prompted saves join them when General Automation
   is installed. Setting: "Kineticist: all saves on the impulse's card".
 - **Damage is applied by save result**:
   - Basic saves: none, half, full or double.
@@ -144,7 +146,7 @@ Armor in Earth, Hardwood Armor and Metal Carapace:
 - The impulse armor replaces your worn armor for 10 minutes. It keeps your runes and investment and counts as
   your best armor proficiency.
 - You're offered the hardwood or rusty steel shield, scaled by level. It can Shield Block without the feat (needs
-  Shield Block Reaction Prompter 1.2.3).
+  Shield Block Reaction Automation 1.2.3).
 - The shield decays when broken or let go. A critical hit shatters Metal Carapace.
 - When the effect ends (expires, or you delete it to Dismiss), your own armor comes back.
 
@@ -201,7 +203,7 @@ Armor in Earth, Hardwood Armor and Metal Carapace:
   what the old result applied (damage, conditions, effects, critical blast effects) is taken back and the new result is
   applied. An adjusted blast that now hits rolls its damage. A rerolled blast doesn't count as another use of the impulse
   (no second impulse junction or Lightning Rod). Forced movement isn't undone.
-- The Hero Point and Adjust buttons come from General Automations.
+- The Hero Point and Adjust buttons come from General Automation.
 - **PF2e Target Helper (Reyzor's module):** results in its save rows are used, NPC saves are written into them, and if
   it's set to roll saves itself, those creatures are left to it.
 
@@ -211,7 +213,7 @@ Armor in Earth, Hardwood Armor and Metal Carapace:
 - **Sea Glass Guardians:** after a critical hit or critical failure, if the creature is still above 0 HP, it's
   healed and the stance ends.
 - **Reactions** (Deflecting Wave, Consume Power, Calcifying Sand, Volcanic Escape) are offered by PF2e Nuroch's
-  Reaction Prompter when you take damage. What the reaction prevents is given back, and Calcifying Sand and Volcanic
+  Reaction Automation when you take damage. What the reaction prevents is given back, and Calcifying Sand and Volcanic
   Escape post their card against the attacker so its save and damage are automated here.
 - **Lightning Rod:** your next blast hit rolls the extra electricity damage (doubled on a critical hit) and
   skewers the target (−1 AC and saves against electricity, −2 for metal creatures).
@@ -226,7 +228,7 @@ These need choices or information the game doesn't have:
 
 ## Necromancer: thralls
 
-Create Thrall works like a summon spell. (This moved here from PF2e Nuroch's Spell Automation 2.7.0. Thralls that the older version made still count.) When a necromancer casts it:
+Create Thrall works like a summon spell. (This moved here from Nuroch's Spell Automation 2.7.0. Thralls that the older version made still count.) When a necromancer casts it:
 
 1. **Choose:** create 2 thralls, or 1 thrall and Command it right away, and pick Small or Medium. A Puppeteer also gets a box for one more thrall (Thrall Proliferation).
 2. **Place:** click the map once for each thrall. A square more than 30 feet away, or an occupied one, is refused, and you pick again. Right-click or Escape stops.
@@ -268,7 +270,7 @@ These spells' extra effects are left to the table.
 
 **Grave spells that use a thrall** (Necrotic Bomb, Bone Spear, Deathly Scream, Bony Barrage, Zombie Horde, Dead Weight, Life Tap, Blood Infusion, Muscle Barrier, Song of the Soul, Bind Heroic Spirit, Temporary Possession, Calcification, Reanimate Foe…):
 - **Pick the thrall first:** before the spell is cast, you pick the thrall. If only one is in range, it's used straight away. Otherwise, click the one you want. If you cancel, or none is in range, the spell isn't cast and no Focus Point is spent.
-- **Area from the thrall:** with Nuroch's General Automations, the area comes from the thrall's space. Emanations sit on the thrall, cones and lines start from it, and Zombie Horde's burst must include its square. Then the thrall is destroyed.
+- **Area from the thrall:** with Nuroch's General Automation, the area comes from the thrall's space. Emanations sit on the thrall, cones and lines start from it, and Zombie Horde's burst must include its square. Then the thrall is destroyed.
 - **Thrall Charge:** the thrall gets the Thrall Charge effect instead of being destroyed. If you chose to destroy it as part of the Strike, it goes after its damage roll. The effect lasts for that one Strike.
 - **Sanguine Transference:** you and the thrall swap spaces.
 - **Bony Barrage:** you're asked whether to destroy a second thrall for bone armor. If you say yes, a thrall inside the cone is destroyed. You and your allies in the cone take no damage and get the +1 AC effect.
@@ -283,7 +285,7 @@ These spells' extra effects are left to the table.
 **Thralls you create:**
 - **The Hallowed Dead / The Unholy Dead:** the thrall and its Strike get the holy or unholy trait, and the Strike deals 1 extra spirit damage (2 at 10th level).
 - **Mobile Thralls:** you choose a climb or swim Speed (fly from 8th level) when you create thralls. Your choice is remembered for next time.
-- **Inevitable Return** (offered by the Reaction Prompter): when a Small or Medium enemy dies within 30 feet, you're asked whether to use your reaction. If you do, a thrall of its size appears in its space. It's once per round, twice with Endless Return. With PF2e Nuroch's Reaction Prompter, it uses your reaction there; Endless Return's extra reaction is used first.
+- **Inevitable Return** (offered by the Reaction Automation): when a Small or Medium enemy dies within 30 feet, you're asked whether to use your reaction. If you do, a thrall of its size appears in its space. It's once per round, twice with Endless Return. With Nuroch's Reaction Automation, it uses your reaction there; Endless Return's extra reaction is used first.
 - **Instinctual Creation:** when you roll initiative, you're asked whether to place two thralls adjacent to you.
 - **Instant Army:** place up to 20 thralls within 120 feet. Escape stops placing.
 - **Bind Heroic Spirit:** a critical hit with a Strike while the effect is on asks whether to place a thrall adjacent to the target.
@@ -295,7 +297,7 @@ These spells' extra effects are left to the table.
 - **Reclaim Power:** destroy up to 3 thralls within 60 feet and regain HP equal to your level for each. With 3, you lower one of the listed conditions by 1, and Power Hungry refills your focus pool.
 
 **Other feats and actions:**
-- **Body Shield** (offered by the Reaction Prompter): an adjacent thrall is destroyed when the reaction's card is posted. The +2 AC and the resistance are the feat's own toggle.
+- **Body Shield** (offered by the Reaction Automation): an adjacent thrall is destroyed when the reaction's card is posted. The +2 AC and the resistance are the feat's own toggle.
 - **Wings of Bone and Sinew:** a thrall within 30 feet is destroyed, and you gain a fly Speed of 30 feet for 1 minute (unlimited from 16th level).
 - **Osteo Armaments:** at 8th level and up, you're asked whether to destroy an adjacent thrall for the decaying rune. The weapon itself is up to you.
 - **Draining Strike:** on a hit, you pick thralls within 10 feet of you or the target to destroy. When the damage is rolled, you regain HP equal to the spirit damage. Turn on the feat's toggle for the extra dice, as usual.
@@ -307,12 +309,12 @@ These spells' extra effects are left to the table.
 - **Bloody Tendrils:** an enemy that ends its turn within a tendril's reach rolls a basic Reflex save against your spell DC, and takes the 1d12 bludgeoning damage (+1d12 per 3 ranks above 3rd) accordingly.
 
 **Grave spells with areas:**
-- **Zombie Horde:** General Automations places the burst, and it becomes difficult terrain. A creature that starts its turn in it rolls a basic Fortitude save against the bludgeoning damage. At the start of your turn, your thralls in the horde are destroyed, and the burst grows 5 feet for each (up to 30 feet).
+- **Zombie Horde:** General Automation places the burst, and it becomes difficult terrain. A creature that starts its turn in it rolls a basic Fortitude save against the bludgeoning damage. At the start of your turn, your thralls in the horde are destroyed, and the burst grows 5 feet for each (up to 30 feet).
 - **Flesh Tsunami:** you aim the 60-foot cone from the thrall's space, and it becomes greater difficult terrain for 1 minute. If another of your thralls is in the cone, you're asked whether to destroy it. If you do, enemies in the cone roll Fortitude saves or are immobilized for 1 round.
 - **Blossoming Gore:** you place the 20-foot burst on a corner of the thrall's space. A creature that enters it or starts its turn there takes the persistent bleed (+2 per rank above 5th). A bleeding creature that ends its turn there rolls a Fortitude save. On a success it's drained 1; on a failure, drained 1 and a thrall appears next to the field; on a critical failure, drained 2 and two thralls.
-- **Blood Pool** (offered by the Reaction Prompter): when an enemy with blood dies within 30 feet, you're asked whether to use your reaction. If you do, a pool appears next to it for 1 minute. An ally who steps in is asked whether to absorb it, and regains HP equal to your level.
+- **Blood Pool** (offered by the Reaction Automation): when an enemy with blood dies within 30 feet, you're asked whether to use your reaction. If you do, a pool appears next to it for 1 minute. An ally who steps in is asked whether to absorb it, and regains HP equal to your level.
 
-These areas need Nuroch's General Automations for aiming and are removed when their minute of game time is up.
+These areas need Nuroch's General Automation for aiming and are removed when their minute of game time is up.
 
 **Next-spell feats:**
 - **Vampiric Spell:** after you use it, your next spell's damage is measured. You gain temporary HP equal to half the most damage one creature took, for 1 minute.
@@ -329,9 +331,9 @@ These areas need Nuroch's General Automations for aiming and are removed when th
 - **Living Graveyard:** a Gargantuan thrall with 400 HP, Speed 60 and 15-foot reach. Five thralls fall next to it, creatures within 10 feet roll Fortitude saves or fall prone, and each time it moves, up to 5 thralls appear along its path.
 
 **More feats:**
-- **Bone Burst** (offered by the Reaction Prompter): when an enemy next to one of your thralls moves away, makes a ranged attack or casts a manipulate spell, and you're within 30 feet of the thrall, you're asked whether to use your reaction. If you do, the thrall is destroyed, and the enemy rolls a basic Reflex save against 2d10 piercing damage (3d10 at 12th level, 4d10 at 18th).
-- **Final Spite** (offered by the Reaction Prompter): when a creature drops you or a living ally within 30 feet to 0 HP, you're asked whether to use it, once per 10 minutes of game time. The creature saves against the persistent poison, one degree worse if it killed an NPC ally.
-- **Poison Drinker** (offered by the Reaction Prompter): after a critical success on a Fortitude save against poison, you're asked whether to use it. You regain HP equal to the poison's level, or double the spell's rank.
+- **Bone Burst** (offered by the Reaction Automation): when an enemy next to one of your thralls moves away, makes a ranged attack or casts a manipulate spell, and you're within 30 feet of the thrall, you're asked whether to use your reaction. If you do, the thrall is destroyed, and the enemy rolls a basic Reflex save against 2d10 piercing damage (3d10 at 12th level, 4d10 at 18th).
+- **Final Spite** (offered by the Reaction Automation): when a creature drops you or a living ally within 30 feet to 0 HP, you're asked whether to use it, once per 10 minutes of game time. The creature saves against the persistent poison, one degree worse if it killed an NPC ally.
+- **Poison Drinker** (offered by the Reaction Automation): after a critical success on a Fortitude save against poison, you're asked whether to use it. You regain HP equal to the poison's level, or double the spell's rank.
 - **Corrupted Ground and Hallowed Earth:** each puts a 1-minute effect on you. A holy creature or psychopomp (Corrupted Ground), or an unholy creature (Hallowed Earth), that ends its turn within 10 feet of you takes the damage.
 - **Ectoplasmic Aura:** a 10-minute effect on you. You and allies within 30 feet get +1 AC, updated as tokens move and turns change. An enemy that ends its turn in the aura rolls a Fortitude save or can't use reactions until its next turn.
 - **Conjurer of Corpses and Undead Familiar:** your summoned undead and your undead familiar can be picked wherever a thrall is picked. A familiar destroyed this way drops to 0 HP rather than vanishing.
@@ -339,7 +341,7 @@ These areas need Nuroch's General Automations for aiming and are removed when th
 **Not automated:**
 - **Frequencies:** the system already tracks "once per day" and the like on the feats when you use them from the sheet.
 - **Multiple attack penalty:** Draining Strike's two attacks and the thrall Strikes aren't counted; PF2e leaves the penalty to you.
-- **Left to the table:** Dread Mosquito Storm's disease, Reanimate Foe, Bridge of Graves, Ocular Flesh, Temporary Possession's control, and Desperate Revival's draining. For Desperate Revival, Reaction Prompter keeps you at 1 HP, and the saves on the card can be rolled from the card.
+- **Left to the table:** Dread Mosquito Storm's disease, Reanimate Foe, Bridge of Graves, Ocular Flesh, Temporary Possession's control, and Desperate Revival's draining. For Desperate Revival, Reaction Automation keeps you at 1 HP, and the saves on the card can be rolled from the card.
 
 **Limit:** the thrall's Strike and Escape count toward the caster's multiple attack penalty. PF2e doesn't track it, so pick the matching +0, −5 or −10 on the Strike.
 
@@ -370,7 +372,7 @@ itself is still the system's aura, which stays on the commander.
    round. Their current target is the designated enemy.
 2. Each signalled squadmate's player is asked what they do, with what the tactic allows: "Strike: Longsword" (rolled
    at the designated enemy), Raise a Shield, Trip, Shove, Seek, Hide, or "Done: Stride" for movement they make
-   themselves. A reaction is spent through Reaction Prompter unless it's the extra one. NPC squadmates, and players
+   themselves. A reaction is spent through Reaction Automation unless it's the extra one. NPC squadmates, and players
    who aren't logged in, are asked on the GM's screen.
 3. The tactic's card shows the squad: each squadmate's answer, "Waiting…", or "Didn't respond". The GM can **Stop
    waiting**.
@@ -378,7 +380,7 @@ itself is still the system's aura, which stays on the commander.
    - **Effects:** Mountaineering and Naval Training on everyone signalled; Pincer Attack's off-guard (to melee attacks
      from those who answered and the commander); Piranha Assault's mark; Wait For It's bonus; The Bigger They Are's
      bonus for each helper.
-   - **Saves against the class DC**, on the tactic's card with General Automations' save list (players roll their own):
+   - **Saves against the class DC**, on the tactic's card with General Automation's save list (players roll their own):
      - Found for you: End It! and Roaring Charge (enemies within 10 feet of a squadmate after moving), Tactical Takedown
        (the enemy both squadmates end next to), Demoralizing Charge and Sanguine Revitalization (each enemy a Strike
        hit, with the penalty for the number of Strikes).
@@ -403,7 +405,7 @@ goes on. Set-Up Strike's off-guard and Guiding Shot's bonus (+2 on a critical hi
 target, and come off everyone once the first ally attacks it. Targeting Strike and Fortunate Blow are added when you
 have them. **Shielded Recovery:** Battle Medicine while holding a shield gives the patient the AC and Reflex bonus.
 
-**Reactions.** Defensive Swap and Standard-Bearer's Sacrifice are in Reaction Prompter.
+**Reactions.** Defensive Swap and Standard-Bearer's Sacrifice are in Reaction Automation.
 
 **Prepared tactics (1.14.0).** After the squad at daily preparations, and from a **Tactics** button on the sheet, the
 commander ticks the tactics they prepare: 3, then 4, 5 and 6 with Expert, Master and Legendary Tactician. With
@@ -425,7 +427,7 @@ Insta-Ballista, they also tick its crew. Using a tactic that isn't prepared asks
   successful Seek, the GM ticks which enemies they found; the squadmate's next Strike against one of them before the
   end of the commander's next turn deals precision damage equal to half the commander's level.
 - **Protective Screen:** the squadmate the Stride ends next to is screened (the mover's player picks when there are
-  several). With Reaction Prompter, their spells and ranged attacks trigger no reactions until the end of their next
+  several). With Reaction Automation, their spells and ranged attacks trigger no reactions until the end of their next
   turn, or until they're no longer adjacent.
 - **For Talmandor! For Freedom!:** the commander picks one effect on each creature in the aura (mental effects, or
   clumsy, controlled, fleeing, frightened, grabbed, immobilized, paralyzed, restrained, slowed, stunned). The GM checks
@@ -497,14 +499,14 @@ with Improved Flexibility, three with Ultimate Flexibility). Yesterday's are rep
 Revealing Stab's lodged weapon, Cannonball Fall (its save needs the fall's height), Barreling Charge's Athletics
 against each creature you move through, Boundless Reprisals, and the stances' own rules (the system's stance effects
 still go on).
-Fighter reactions are prompted by Reaction Prompter like any other reaction.
+Fighter reactions are prompted by Reaction Automation like any other reaction.
 
 Settings: **Fighter: Strike feats**, **two- and three-Strike feats**, **passives**, **Combat Flexibility** (all on).
 
-## Automation per character (1.15.1)
+## Automation per player
 
-With General Automations' **Automation per character** panel, the GM can switch Class Automation off for one
-character: nothing here acts on their class features (cards, turns, daily preparations, damage they take), and General
+With General Automation's **Automation per player** panel (per player since General 1.15.0), the GM can switch Class
+Automation off for a player's creatures: nothing here acts on their class features (cards, turns, daily preparations, damage they take), and General
 Automations leaves their class abilities to the table, as it does for a class that isn't automated yet.
 
 ## Bard (1.15.0)
@@ -520,13 +522,13 @@ just before the composition.
 - **Vigorous Anthem:** the bard and everyone the anthem reached get its temporary Hit Points (3 + Charisma, 1 minute).
 - **Directed Audience, In Tune, Chorus Companion:** before an emanation composition is placed, the bard picks its
   shape (the emanation, or the cone 10 feet larger, up to twice the size) and where it spreads from (themselves, a
-  willing ally within 60 feet, or their animal companion within 30 feet). General Automations then places it there.
+  willing ally within 60 feet, or their animal companion within 30 feet). General Automation then places it there.
 - **Call and Response:** the bard picks the ally; a card gives that ally a **Respond (1 action)** button that adds
   1 round to the composition for everyone it affects. Only one response counts.
 - **Triumphant Inspiration:** after a melee critical hit, the bard is offered their 1-action composition cantrips to
   cast as a free action.
 - **Effortless Concentration:** at the start of the bard's turn, they pick one spell they're Sustaining; it counts as
-  Sustained this turn (General Automations' end-of-turn reminder knows).
+  Sustained this turn (General Automation's end-of-turn reminder knows).
 - **Harmonize:** nothing here ends a composition when another is cast, so there's nothing to change.
 
 **Muses and daily choices (after Rest for the Night).**
@@ -538,7 +540,7 @@ just before the composition.
 - **Versatile Signature:** swap one signature spell for another of the same rank.
 - **Masquerade of Seasons Stance:** pick the season (water, fire, void or cold); the stance gives resistance 5 to it
   (half your level from 12th). Entering it again changes the season.
-- **Inspirational Focus:** Refocus refills the whole focus pool (General Automations' Take 10 minutes does too).
+- **Inspirational Focus:** Refocus refills the whole focus pool (General Automation's Take 10 minutes does too).
 
 **Other feats.**
 
@@ -548,16 +550,16 @@ just before the composition.
   Deception and Stealth DCs and gets a GM-only note: the result, how much to tell, and the facts to choose from
   (highest weakness, lowest save, an immunity, highest resistance). A day's immunity.
 - **Infectious Joke:** target a creature; it saves on a card against your Performance DC. Success: laughing, no
-  reactions (Reaction Prompter doesn't offer it any); failure: also slowed 1; critical failure: also prone; critical
+  reactions (Reaction Automation doesn't offer it any); failure: also slowed 1; critical failure: also prone; critical
   success ends it for everyone. A **Sustain: another save** button on the card asks a new target (up to a minute).
 - **Misdirecting Composition:** after the Feint succeeds, pick an ally within reach of the target; the target is
   off-guard to that ally's next melee attack.
 - **Helt's Spelldance:** one Performance check against every observer's Perception DC. Those you beat don't react to
-  your Strides this turn (Reaction Prompter), those you critically beat take its –1 to saves, then 10 minutes' immunity.
+  your Strides this turn (Reaction Automation), those you critically beat take its –1 to saves, then 10 minutes' immunity.
 - **True Hypercognition:** up to five Recall Knowledge checks in a row (a creature and a skill each).
 - **Martial Performance** (since 1.10.0): your Strike extends Courageous Anthem.
 
-**Reactions** are in Reaction Prompter (its **Bard reactions** setting): Counter Performance, Double Take, Emotional Push,
+**Reactions** are in Reaction Automation (its **Bard reactions** setting): Counter Performance, Double Take, Emotional Push,
 Inspiring Resilience, Educate Allies, Pirouette, Accompany, Loremaster's Etude, Just a Flesh Wound, Reverberate,
 Resounding Finale, All in My Head, Ode to Ouroboros, Ringmaster's Introduction, and Reflexive Courage with the others.
 **Composition spells** (Dirge of Doom, Allegro, Fatal Aria and the rest) are in Spell Automation.
@@ -576,20 +578,20 @@ feats** (all on).
 Each class has its own setting, **Class: <name>** (all on): Kineticist, Necromancer, Commander, Fighter, Bard, and the
 classes with some features automated (Barbarian, Champion, Inventor, Investigator, Monk, Ranger, Sorcerer for
 blood magic, Swashbuckler). Switching one off reloads the world. That class is then treated like one that isn't
-automated yet: nothing here acts on its abilities, General Automations leaves them alone (no reading their text, no
-automatic Strikes), and Reaction Prompter doesn't prompt its class reactions. Devoted Guardian stays on while either
+automated yet: nothing here acts on its abilities, General Automation leaves them alone (no reading their text, no
+automatic Strikes), and Reaction Automation doesn't prompt its class reactions. Devoted Guardian stays on while either
 the champion or the fighter is on; ancestry and archetype features (Agonizing Rebuke, Transfusion, Blood Shield) have
 no switch.
 
 ## Which class abilities are automated
 
-This module tells General Automations which class abilities it automates: every kineticist and necromancer ability,
-the commander and fighter abilities above, and the class features listed below. General Automations leaves every other class ability alone (it doesn't guess
+This module tells General Automation which class abilities it automates: every kineticist and necromancer ability,
+the commander and fighter abilities above, and the class features listed below. General Automation leaves every other class ability alone (it doesn't guess
 from the text, and it doesn't roll or apply the Strikes those abilities make), until it's added here.
 
 ## Other classes (1.10.0)
 
-These run through General Automations' rule engine, so each is listed in its rule editor (under "Built-in rules") and
+These run through General Automation's rule engine, so each is listed in its rule editor (under "Built-in rules") and
 can be turned off there.
 
 - **Champion, Aura of Courage:** your frightened is 1 lower when you gain it, and allies within 15 feet lose 1 more at

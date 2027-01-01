@@ -1,5 +1,5 @@
 /**
- * PF2e Nuroch's Class Automation
+ * Nuroch's Class Automation
  * Class-by-class automation for the PF2e system. Each class lives in its own file; this one wires them up.
  */
 
@@ -22,7 +22,7 @@ import * as Bard from "./bard.js";
 const CLASSES = [Kineticist, Necromancer, Grave, GraveMore, Commander, Fighter, Bard];
 /** Which class each part of this module belongs to (its "Class:" switch in the settings) */
 const CLASS_OF = new Map([[Kineticist, "kineticist"], [Necromancer, "necromancer"], [Grave, "necromancer"], [GraveMore, "necromancer"], [Commander, "commander"], [Fighter, "fighter"], [Bard, "bard"]]);
-/** The GM's per-character panel (General Automations) switched Class Automation off for this character */
+/** The GM's per-character panel (General Automation) switched Class Automation off for this character */
 export const classOffFor = (doc) => globalThis.NurochAutomation?.on?.(doc?.actor ?? doc, "class") === false;
 
 /** Every class with a switch: the fully automated ones, then those with some class features automated */
@@ -51,7 +51,7 @@ function registerSettings() {
         });
 
     reg("enabled", { type: Boolean, default: true });
-    // One switch per class (a reload applies it everywhere, General Automations and Reaction Prompter included)
+    // One switch per class (a reload applies it everywhere, General Automation and Reaction Automation included)
     for (const cls of CLASS_SWITCHES) {
         game.settings.register(MOD, switchKey(cls), {
             name: game.i18n.format(`${MOD}.Settings.classSwitch.name`, { name: game.i18n.localize(`${MOD}.Classes.${cls}`) }),
@@ -63,6 +63,16 @@ function registerSettings() {
             requiresReload: true,
         });
     }
+    // Translations aren't loaded yet at init: name the switches once they are
+    Hooks.once("i18nInit", () => {
+        for (const cls of CLASS_SWITCHES) {
+            const s = game.settings.settings.get(`${MOD}.${switchKey(cls)}`);
+            if (!s) continue;
+            const name = game.i18n.localize(`${MOD}.Classes.${cls}`);
+            s.name = game.i18n.format(`${MOD}.Settings.classSwitch.name`, { name });
+            s.hint = game.i18n.format(`${MOD}.Settings.classSwitch.hint`, { name });
+        }
+    });
     reg("useButtons", { type: Boolean, default: true });
     reg("bloodMagic", { type: Boolean, default: true });
     reg("showDoubledRolls", { type: Boolean, default: true });
@@ -178,7 +188,7 @@ const on = () => {
     }
 };
 
-/** What other modules can use: the Reaction Prompter runs the class reactions with these */
+/** What other modules can use: the Reaction Automation runs the class reactions with these */
 function buildApi() {
     return {
         enabled: () => on(),
@@ -279,10 +289,10 @@ Hooks.once("init", () => {
     CONFIG.queries[Necromancer.Q_FLESH] = Necromancer.askFleshTerrain;
 });
 
-/** Abilities this module applies itself: General Automations leaves their result text to it */
+/** Abilities this module applies itself: General Automation leaves their result text to it */
 /** Class abilities automated by the rules in class-rules.js */
 
-/** Commander feats whose save and results General Automations reads from their text */
+/** Commander feats whose save and results General Automation reads from their text */
 const COMMANDER_TEXT_SLUGS = ["demand-surrender", "mercenary-reversal", "standard-bearers-sacrifice", "defensive-swap"];
 
 /** The kineticist's among HANDLED (the rest are the necromancer's) */
@@ -308,7 +318,7 @@ Hooks.once("ready", () => {
     }
     try {
         const general = game.modules.get("nurochs-general-automations")?.api;
-        // Only the classes switched on are registered: General Automations leaves a switched-off class alone entirely
+        // Only the classes switched on are registered: General Automation leaves a switched-off class alone entirely
         const nec = classOn("necromancer");
         const kin = classOn("kineticist");
         const necHandled = HANDLED.filter((slug) => (KIN_SLUGS.has(slug) ? kin : nec));
@@ -317,10 +327,10 @@ Hooks.once("ready", () => {
             ...necHandled, ...ClassRules.activeSlugs(classOn), ...(classOn("commander") ? [...Commander.HANDLED, ...COMMANDER_TEXT_SLUGS] : []), ...(classOn("fighter") ? Fighter.HANDLED : []), ...(classOn("bard") ? Bard.HANDLED : []),
         ]);
         general?.classes?.automatedClass?.([...(kin ? ["kineticist"] : []), ...(nec ? ["necromancer"] : [])]);
-        // The damage these abilities deal is applied here, so General Automations doesn't apply it again
+        // The damage these abilities deal is applied here, so General Automation doesn't apply it again
         general?.classes?.appliesDamage?.(classOn("commander") ? ["cry-havoc", "rallying-banner", "valkyries-charge", "sanguine-revitalization"] : [], nec ? ["necromancer"] : []);
         // Impulses: this module applies the damage of save impulses, attack impulses, Elemental Blast and healing; any
-        // other impulse damage (Rouse the Forest's Fury's trees) is left to General Automations' damage rows
+        // other impulse damage (Rouse the Forest's Fury's trees) is left to General Automation's damage rows
         if (kin)         general?.classes?.appliesDamageIf?.((item, message) => {
             if (!(item?.system?.traits?.value ?? []).includes("impulse")) return null;
             const ctx = message?.flags?.pf2e?.context ?? {};
@@ -329,7 +339,7 @@ Hooks.once("ready", () => {
             return /@Check\[(?:fortitude|reflex|will)/i.test(text) || ctx.sourceType === "attack" || (ctx.options ?? []).includes("action:elemental-blast") || healing;
         });
     } catch (err) {
-        warn("Could not tell General Automations which abilities this module handles", err);
+        warn("Could not tell General Automation which abilities this module handles", err);
     }
     if (game.system?.id !== "pf2e") return;
     try {
@@ -436,7 +446,7 @@ Hooks.once("ready", () => {
         if (userId === game.user.id && setting("enabled") !== false && classOn("sorcerer")) BloodMagic.onCast(message).catch((err) => warn("Blood magic", err));
         if (!on()) return;
         if (userId === game.user.id) {
-            // General Automations puts the card's self-effect on; follow-ups (Channel Elements) wait for it
+            // General Automation puts the card's self-effect on; follow-ups (Channel Elements) wait for it
             const selfEffectFor = game.modules.get("nurochs-general-automations")?.api?.selfEffectFor;
             const effect = selfEffectFor ? await Promise.resolve(selfEffectFor(message)).catch((err) => warn("Self-effect", err)) : null;
             if (effect) message._pncaSelfEffect = effect;
