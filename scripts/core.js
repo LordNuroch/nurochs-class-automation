@@ -228,7 +228,7 @@ export async function applyRoll(damage, token, { message = null, item = null, or
     if (message) params[SHIELD_HINT] = message.id;
     // General Automation's damage rows then show it as applied, so nobody applies it again by hand
     const engine = globalThis.NurochEngine;
-    const taken = engine?.captureTaken ? await engine.captureTaken(actor, () => clone.applyDamage(params)) : (await clone.applyDamage(params), null);
+    const taken = engine?.captureTaken ? await engine.captureTaken(actor, () => clone.applyDamage(params), { row: message }) : (await clone.applyDamage(params), null);
     const base = Number(message?.rolls?.[0]?.total) || 0;
     const how = !base ? "full" : damage.total >= base * 2 ? "double" : damage.total < base ? "half" : "full";
     await engine?.markApplied?.(message, token, { amount: damage.total, how, taken });
